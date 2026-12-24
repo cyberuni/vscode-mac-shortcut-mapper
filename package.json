@@ -1,7 +1,8 @@
 {
 	"name": "mac-shortcut-mapper",
 	"displayName": "MacOS Keyboard shortcut mapper",
-	"version": "0.0.0-development",
+	"version": "1.2.2",
+	"private": true,
 	"description": "Emulate MacOS keyboard shortcuts on Windows with AutoHotKey",
 	"categories": [
 		"Keymaps"
@@ -22,15 +23,19 @@
 	"publisher": "unional",
 	"main": "./out/extension.js",
 	"scripts": {
+		"build": "pnpm run compile",
 		"check": "biome check",
 		"compile": "tsc -p ./",
+		"cs": "changeset",
 		"package": "vsce package",
 		"prepare": "husky",
 		"pretest": "pnpm run compile && pnpm run check",
 		"publish": "vsce publish",
+		"release": "changeset publish",
 		"test": "vscode-test",
 		"typecheck": "tsc -p ./ --noEmit",
 		"verify": "pnpm run typecheck && pnpm run test",
+		"version": "changeset version",
 		"vscode:prepublish": "pnpm run compile",
 		"watch": "tsc -watch -p ./"
 	},
@@ -52,12 +57,10 @@
 	],
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
+		"@changesets/cli": "^3.2.0",
 		"@commitlint/cli": "^21.2.2",
 		"@commitlint/config-conventional": "^21.2.2",
 		"@repobuddy/biome": "^2.7.0",
-		"@semantic-release/changelog": "^8.0.0",
-		"@semantic-release/git": "^12.0.0",
-		"@semantic-release/github": "^13.0.0",
 		"@types/mocha": "^10.0.10",
 		"@types/node": "26.x",
 		"@types/vscode": "^1.80.0",
@@ -66,7 +69,6 @@
 		"@vscode/vsce": "4.1.1",
 		"husky": "^9.1.7",
 		"ovsx": "1.5.0",
-		"semantic-release-vsce": "^6.0.10",
 		"typescript": "^7.0.0"
 	},
 	"packageManager": "pnpm@12.30.1",

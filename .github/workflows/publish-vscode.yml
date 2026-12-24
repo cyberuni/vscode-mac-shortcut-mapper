@@ -1,7 +1,7 @@
 name: publish-vscode
 run-name: publish-vscode ${{ inputs.tag }}
 
-# Publishes one released version to the VS Code Marketplace and Open VSX. `release` starts it after semantic-release
+# Publishes one released version to the VS Code Marketplace and Open VSX. `release` starts it after it
 # makes a tag, and it can be started by hand for any tag. Nothing reaches a registry until the environment is approved.
 # Both registries trust this file by its name and the environment below, through OIDC, so no token is stored.
 # The owner's one-time setup is in .github/contributing.md.
@@ -52,7 +52,12 @@ jobs:
         working-directory: tools
       - run: pnpm install --frozen-lockfile
         working-directory: source
-      - run: ../tools/node_modules/.bin/vsce package "${TAG#v}" --no-git-tag-version --out ../extension.vsix
+      # A tag from before changesets holds a placeholder version, so only those are given one.
+      - name: Package
+        run: |
+          version=()
+          [[ "$(jq -r .version package.json)" == "${TAG#v}" ]] || version=("${TAG#v}")
+          ../tools/node_modules/.bin/vsce package "${version[@]}" --no-git-tag-version --out ../extension.vsix
         working-directory: source
       - name: Check the version in the .vsix
         run: |

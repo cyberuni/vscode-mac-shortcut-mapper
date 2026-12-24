@@ -2,15 +2,19 @@
 
 ## Releasing and publishing
 
-Merging to `main` runs [`release`](workflows/release.yml). semantic-release
-decides the version from the commit types, writes the changelog, tags, and makes
-the GitHub release with the `.vsix` attached. It publishes to no registry.
+A change that users would notice needs a changeset: run `pnpm cs`, and commit
+the file it writes under `.changeset/`.
 
-When it makes a tag, `release` starts
-[`publish-vscode`](workflows/publish-vscode.yml) for that tag. That run builds
-one `.vsix` from the tag and waits for a reviewer of the `publish-vscode`
-environment. Approving it publishes to the VS Code Marketplace and to Open VSX.
-A run that is not approved within 30 days fails.
+Merging to `main` runs [`release`](workflows/release.yml). While changesets are
+pending it opens or updates the "Version Packages" pull request and releases
+nothing. Merging that pull request sets the version, writes the changelog, tags,
+and makes the GitHub release with the `.vsix` attached. The package is private,
+so nothing goes to npm.
+
+`release` then starts [`publish-vscode`](workflows/publish-vscode.yml) for the
+new tag. That run builds one `.vsix` from the tag and waits for a reviewer of the
+`publish-vscode` environment. Approving it publishes to the VS Code Marketplace
+and to Open VSX. A run that is not approved within 30 days fails.
 
 To publish a tag again, or one whose run did not finish:
 
@@ -64,7 +68,8 @@ Delete what only the old publishing used:
   identity's membership of the Marketplace publisher, once no other repository
   uses it.
 
-`CI_GITHUB_TOKEN` stays: semantic-release uses it.
+`CI_GITHUB_TOKEN` stays: `release` uses it to open the "Version Packages" pull
+request, tag, and make the GitHub release.
 
 [vsce-docs]: https://code.visualstudio.com/api/working-with-extensions/publishing-extension
 [ovsx-blog]: https://blogs.eclipse.org/post/tamas-cservenak/trusted-publishing-open-vsx

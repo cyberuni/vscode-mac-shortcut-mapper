@@ -18,6 +18,7 @@ out/**/*.unit.js
 
 # Repo tooling and docs that are not extension content
 .agents/**
+.changeset/**
 .github/**
 cursor-configs/**
 biome.jsonc
@@ -27,7 +28,6 @@ biome.jsonc
 .gitignore
 .markdownlint-cli2.jsonc
 .npmrc
-.releaserc.json
 .yarnrc
 pnpm-lock.yaml
 pnpm-workspace.yaml
