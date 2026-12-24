@@ -20,12 +20,14 @@ jobs:
   release:
     needs: code
     permissions:
-      contents: read
-      id-token: write # the shared workflow declares it
-    uses: repobuddy/.github/.github/workflows/pnpm-release-changeset.yml@v2
+      contents: write # to push the version branch and tag
+      pull-requests: write # to open the "Version Packages" pull request
+      actions: write # to approve that pull request's checks
+      id-token: write # the shared workflow asks for it, for npm
+    # The `-oidc` variant runs on GITHUB_TOKEN. `secrets: inherit` passes no secret to a workflow in another organization.
+    uses: repobuddy/.github/.github/workflows/pnpm-release-changeset-oidc.yml@v2
     with:
       skip-playwright: true
-    secrets: inherit
 
   # publish-vscode.yml is dispatched rather than called, because the registries trust the workflow that was triggered.
   # A dispatch is one of the two events GITHUB_TOKEN may start a run with.

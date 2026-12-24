@@ -33,13 +33,49 @@ protection.
 
 ### Once, on GitHub
 
-Create the environment `publish-vscode` in the repository's settings. Allow only
-`main` to deploy to it, and add required reviewers ([Open VSX recommends an
-environment and reviewers][ovsx-blog]).
+In the repository's settings:
+
+1. Under **Actions**, then **General**, turn on **Allow GitHub Actions to create
+   and approve pull requests**. Without it `release` cannot open the "Version
+   Packages" pull request.
+2. Create the environment `publish-vscode`. Allow only `main` to deploy to it,
+   and add required reviewers
+   ([Open VSX recommends an environment and reviewers][ovsx-blog]).
 
 ### Once, on the VS Code Marketplace
 
 [Publishing extensions][vsce-docs]:
+
+1. At <https://marketplace.visualstudio.com/manage>, open the publisher
+   `unional`.
+2. Choose **Trusted Publishing**, then **Create**.
+3. Enter repository owner `cyberuni`, repository `vscode-mac-shortcut-mapper`,
+   workflow `publish-vscode.yml`, and environment `publish-vscode`.
+
+### Once, on Open VSX
+
+[Trusted Publishing][ovsx-trusted]:
+
+1. Sign in to <https://open-vsx.org> as an owner of the namespace `unional`.
+2. Under **Settings**, then **Trusted Publishers**, pick the namespace and the
+   extension `mac-shortcut-mapper`, and enter owner `cyberuni`, repository
+   `vscode-mac-shortcut-mapper`, workflow `publish-vscode.yml`, and environment
+   `publish-vscode`.
+
+### After both registries have published
+
+Delete what only the old publishing used:
+
+- the `OVSX_TOKEN` and `VSCE_PAT` secrets, once no other repository uses them,
+  and the tokens behind them;
+- the `AZURE_CLIENT_ID` and `AZURE_TENANT_ID` variables;
+- the federated credential for this repository on the Azure identity, and that
+  identity's membership of the Marketplace publisher, once no other repository
+  uses it.
+
+Neither workflow uses `CI_GITHUB_TOKEN`.
+
+[vsce-docs]:
 
 1. At <https://marketplace.visualstudio.com/manage>, open the publisher
    `unional`.
