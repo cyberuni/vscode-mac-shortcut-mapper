@@ -4,6 +4,7 @@
 	"version": "1.2.2",
 	"private": true,
 	"description": "Emulate MacOS keyboard shortcuts on Windows with AutoHotKey",
+	"icon": "images/icon.png",
 	"categories": [
 		"Keymaps"
 	],

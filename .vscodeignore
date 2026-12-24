@@ -37,3 +37,6 @@ vsc-extension-quickstart.md
 # Reference keybinding dumps: used when authoring the .ahk scripts, not at runtime.
 default-keybindings-mac.jsonc
 default-keybindings-win.jsonc
+
+# Source of images/icon.png.
+images/icon.svg
