@@ -2,7 +2,9 @@ name: pull-request
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize]
+    types: [opened, synchronize, reopened]
+  # A merge queue tests a temporary branch, which fires neither pull_request nor push.
+  merge_group:
 
 permissions:
   contents: read
@@ -13,7 +15,7 @@ jobs:
     uses: repobuddy/.github/.github/workflows/pnpm-verify.yml@v2
     with:
       os: '["ubuntu-latest"]'
-      node-version: '[24]'
+      node-version: '["lts/*"]'
       # Codecov is not wired up for this extension. Leave Playwright on: the extension
       # tests launch VS Code, which needs the Linux virtual display that v2 starts only
       # when skip-playwright is false. There is no Playwright here, so no browsers install.
