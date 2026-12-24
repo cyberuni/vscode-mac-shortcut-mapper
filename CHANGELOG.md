@@ -1,6 +1,6 @@
 # mac-shortcut-mapper
 
-## [1.2.2](https://github.com/cyberuni/vscode-mac-shortcut-mapper/compare/v1.2.1...v1.2.2) (2026-08-09)
+## 1.2.2 ([compare](https://github.com/cyberuni/vscode-mac-shortcut-mapper/compare/v1.2.1...v1.2.2)) (2026-08-09)
 
 
 ### Bug Fixes
@@ -29,7 +29,7 @@
 
 * add windsurf support ([5f7cdfe](https://github.com/cyberuni/vscode-mac-shortcut-mapper/commit/5f7cdfe2bcce0f84115b702835eb4e4a2122546d))
 
-# [1.0.0](https://github.com/cyberuni/vscode-mac-shortcut-mapper/releases/tag/v1.0.0) (2025-07-14)
+# 1.0.0 (2025-07-14)
 
 
 ### Bug Fixes
