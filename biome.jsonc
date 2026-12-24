@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.1.1/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
 	"extends": ["@repobuddy/biome/recommended"],
 	"vcs": {
 		"enabled": true,
@@ -8,7 +8,7 @@
 	},
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["**", "!**/default-keybindings*.jsonc", "!skills-lock.json"]
+		"includes": ["!**/default-keybindings*.jsonc", "!skills-lock.json"]
 	},
 	"linter": {
 		"rules": {
