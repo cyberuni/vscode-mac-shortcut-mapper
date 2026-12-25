@@ -12,6 +12,8 @@ src/**
 # Tests (compiled specs must not ship)
 out/test/**
 out/**/*.unit.js
+out/keymap/generate_cli.js
+out/keymap/render.js
 .vscode-test/**
 **/.vscode-test.*
 .vscode/**
