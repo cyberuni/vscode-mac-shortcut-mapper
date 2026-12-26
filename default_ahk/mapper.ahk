@@ -1,4 +1,4 @@
-﻿; Takes the listed `win+...` keys from Windows while the editor is active, and posts them to its window,
+﻿; Takes the listed `win+...` keys from Windows while the editor is active, and sends them to its window,
 ; so that the editor's own keybindings handle them. The extension writes the list; do not edit this copy.
 ; Arguments: key list, lease folder, pause file, script of an earlier version.
 #Requires AutoHotkey v2.0
@@ -6,8 +6,9 @@
 #UseHook
 
 Persistent
-; Releasing Win after a mapped key must not open the Start menu.
-A_MenuMaskKey := "vkE8"
+; MaskStartMenu replaces AutoHotkey's own mask, which presses a key down that the editor receives:
+; the Keyboard Shortcuts editor records it as the second half of a chord.
+A_MenuMaskKey := "vk00sc000"
 A_MaxHotkeysPerInterval := 1000
 
 configFile := A_Args[1], leaseDir := A_Args[2], pauseFile := A_Args[3], legacyScript := A_Args[4]
@@ -46,6 +47,7 @@ Sync()
 SetTimer(Sync, 250)
 
 Forward(key, system, *) {
+    MaskStartMenu()
     hwnd := WinExist("A")
     if !hwnd
         return
@@ -54,15 +56,24 @@ Forward(key, system, *) {
     ; A key pressed with Alt and without Ctrl is a system key, with the context bit set.
     if system
         lp |= 1 << 29
-    try {
-        PostMessage(system ? 0x104 : 0x100, vk, lp, , hwnd)
-        PostMessage(system ? 0x105 : 0x101, vk, lp | 0xC0000000, , hwnd)
-    }
+    ; Sent, not posted: the editor's message loop turns a posted key into a typed character.
+    ; SendNotifyMessage does not wait, so a stuck editor cannot stall this script.
+    Notify(hwnd, system ? 0x104 : 0x100, vk, lp)
+    Notify(hwnd, system ? 0x105 : 0x101, vk, lp | 0xC0000000)
 }
 
-SendCtrl(key, *) => Send("^" key)
+Notify(hwnd, message, wParam, lParam) => DllCall("SendNotifyMessageW", "Ptr", hwnd, "UInt", message, "Ptr", wParam, "Ptr", lParam)
+
+; Releasing Win after a mapped key must not open the Start menu. A key release alone is enough for that.
+MaskStartMenu() => SendInput("{Blind}{vkE8 up}")
+
+SendCtrl(key, *) {
+    MaskStartMenu()
+    Send("^" key)
+}
 
 TogglePause(*) {
+    MaskStartMenu()
     if FileExist(pauseFile) {
         try FileDelete(pauseFile)
     } else {
