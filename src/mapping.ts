@@ -11,8 +11,9 @@ export interface MappingOptions {
 	/** Entries of the user's keybindings.json files. */
 	user: { key?: string; command?: string }[]
 	isGroupEnabled(group: Group): boolean
-	passToWindows: string[]
-	pauseShortcut: string
+	/** As read from the settings, which hold whatever the user wrote. */
+	passToWindows: unknown
+	pauseShortcut: unknown
 }
 
 export function capturedStrokes({ contributed, user, isGroupEnabled, passToWindows, pauseShortcut }: MappingOptions) {
@@ -30,14 +31,15 @@ export function capturedStrokes({ contributed, user, isGroupEnabled, passToWindo
 			.flatMap((key) => normalizeKey(key).split(' '))
 			.filter((stroke) => /(^|\+)win\+/.test(stroke)),
 	)
-	for (const stroke of [...passToWindows, pauseShortcut].map(normalizeKey)) strokes.delete(stroke)
+	const passed = Array.isArray(passToWindows) ? passToWindows : []
+	for (const key of [...passed, pauseShortcut]) if (typeof key === 'string') strokes.delete(normalizeKey(key))
 	for (const stroke of Object.keys(LEFT_TO_WINDOWS)) strokes.delete(stroke)
 	return [...strokes].sort()
 }
 
 /** The file `default_ahk/mapper.ahk` reads: one tab-separated entry per line. */
-export function renderConfig(exe: string, pauseShortcut: string, strokes: string[]) {
-	const pause = toHotkey(pauseShortcut) ?? toHotkey(DEFAULT_PAUSE_SHORTCUT)
+export function renderConfig(exe: string, pauseShortcut: unknown, strokes: string[]) {
+	const pause = (typeof pauseShortcut === 'string' && toHotkey(pauseShortcut)) || toHotkey(DEFAULT_PAUSE_SHORTCUT)
 	const lines = [`exe\t${exe}`, `pause\t${pause?.hotkey}`]
 	for (const stroke of strokes) {
 		const key = toHotkey(stroke)

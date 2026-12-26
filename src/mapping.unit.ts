@@ -45,6 +45,13 @@ suite('captured keys', () => {
 		assert.ok(captured.includes('win+s'))
 	})
 
+	test('a setting written as null does not stop the key list', () => {
+		const captured = strokes({ passToWindows: null, pauseShortcut: null })
+
+		assert.ok(captured.includes('win+s'))
+		assert.ok(renderConfig('Code.exe', null, captured).includes('pause\t^!#vk4D'))
+	})
+
 	test('takes a win key the user bound, and ignores a removal', () => {
 		const user = [
 			{ key: 'cmd+alt+y', command: 'a' },

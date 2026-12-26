@@ -59,7 +59,7 @@ export function activate(context: vscode.ExtensionContext) {
 			contributed: context.extension.packageJSON.contributes.keybindings,
 			user: readUserKeybindings(userKeybindingFiles(storage)),
 			isGroupEnabled: (group) => config.get(`groups.${group}`, true),
-			passToWindows: config.get<string[]>('passToWindows', []),
+			passToWindows: config.get('passToWindows'),
 			pauseShortcut,
 		})
 		const content = renderConfig(path.basename(process.execPath), pauseShortcut, strokes)
