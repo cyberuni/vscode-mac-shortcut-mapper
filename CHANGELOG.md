@@ -1,5 +1,20 @@
 # mac-shortcut-mapper
 
+## 1.3.0
+
+### Minor Changes
+
+- 54b4943: Mac shortcuts are now real `win+…` keybindings that you can see, change and remove in the Keyboard Shortcuts editor. AutoHotkey only keeps Windows from taking the keys and gets them to the editor.
+  
+  New: shortcut groups you can turn off, `passToWindows` to leave keys to Windows, and pause/resume (`ctrl+alt+win+m`, the status bar, or a command). AutoHotkey now exits when the last window closes, and the `autoHotKeyPath` setting is read.
+  
+  If you edited the `.ahk` script an earlier version deployed, it is no longer run. It is left where it was; move your changes to VS Code keybindings.
+
+### Patch Changes
+
+- 83c2232: Add an extension icon.
+- 99d836f: Ship only the files the extension loads. The package no longer carries repository tooling, keybinding reference dumps, or compiled tests.
+
 ## 1.2.2 ([compare](https://github.com/cyberuni/vscode-mac-shortcut-mapper/compare/v1.2.1...v1.2.2)) (2026-08-09)
 
 
