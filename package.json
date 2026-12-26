@@ -38,7 +38,8 @@
 		"verify": "pnpm run typecheck && pnpm run test",
 		"version": "changeset version",
 		"vscode:prepublish": "pnpm run compile",
-		"watch": "tsc -watch -p ./"
+		"watch": "tsc -watch -p ./",
+		"generate": "pnpm run compile && node out/keymap/generate_cli.js"
 	},
 	"contributes": {
 		"configuration": {
@@ -47,11 +48,2814 @@
 			"properties": {
 				"macos-key-mapper.autoHotKeyPath": {
 					"type": "string",
-					"default": "C:\\Program Files\\AutoHotkey\\AutoHotkey.exe",
-					"description": "Path to AutoHotKey executable"
+					"default": "",
+					"scope": "machine",
+					"markdownDescription": "Path to the AutoHotkey v2 executable. Leave empty to find it in the usual install folders."
+				},
+				"macos-key-mapper.pauseShortcut": {
+					"type": "string",
+					"default": "ctrl+alt+win+m",
+					"scope": "application",
+					"markdownDescription": "Pauses and resumes the mapping in every editor window. AutoHotkey handles it, so it works while the editor is stuck. Write it as a single VS Code key, such as `ctrl+alt+win+m`."
+				},
+				"macos-key-mapper.passToWindows": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [],
+					"scope": "application",
+					"markdownDescription": "Keys to leave to Windows, such as `win+e` or `win+shift+s`."
+				},
+				"macos-key-mapper.groups.general": {
+					"type": "boolean",
+					"default": true,
+					"scope": "application",
+					"markdownDescription": "Files, debug, testing, source control, settings and everything not in another group. Turning it off also gives its keys back to Windows."
+				},
+				"macos-key-mapper.groups.editing": {
+					"type": "boolean",
+					"default": true,
+					"scope": "application",
+					"markdownDescription": "Editing: copy, paste, undo, comment, indent, fold and suggestions. Turning it off also gives its keys back to Windows."
+				},
+				"macos-key-mapper.groups.cursorMovement": {
+					"type": "boolean",
+					"default": true,
+					"scope": "application",
+					"markdownDescription": "Cursor and selection movement, in the editor, lists and pickers. Turning it off also gives its keys back to Windows."
+				},
+				"macos-key-mapper.groups.search": {
+					"type": "boolean",
+					"default": true,
+					"scope": "application",
+					"markdownDescription": "Find and replace. Turning it off also gives its keys back to Windows."
+				},
+				"macos-key-mapper.groups.tabsAndLayout": {
+					"type": "boolean",
+					"default": true,
+					"scope": "application",
+					"markdownDescription": "Editor tabs, editor groups, side bar, panel, views and zoom. Turning it off also gives its keys back to Windows."
+				},
+				"macos-key-mapper.groups.terminal": {
+					"type": "boolean",
+					"default": true,
+					"scope": "application",
+					"markdownDescription": "The integrated terminal. Turning it off also gives its keys back to Windows."
+				},
+				"macos-key-mapper.groups.aiChat": {
+					"type": "boolean",
+					"default": true,
+					"scope": "application",
+					"markdownDescription": "Chat and inline chat. Turning it off also gives its keys back to Windows."
 				}
 			}
-		}
+		},
+		"commands": [
+			{
+				"command": "macos-key-mapper.togglePause",
+				"title": "Pause or Resume Shortcuts",
+				"category": "MacOS Key Mapper"
+			}
+		],
+		"keybindings": [
+			{
+				"win": "win+down",
+				"command": "cursorBottom",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "shift+win+down",
+				"command": "cursorBottomSelect",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "shift+alt+win+down",
+				"command": "cursorColumnSelectDown",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "shift+alt+win+left",
+				"command": "cursorColumnSelectLeft",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "shift+alt+win+pagedown",
+				"command": "cursorColumnSelectPageDown",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "shift+alt+win+pageup",
+				"command": "cursorColumnSelectPageUp",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "shift+alt+win+right",
+				"command": "cursorColumnSelectRight",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "shift+alt+win+up",
+				"command": "cursorColumnSelectUp",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "win+right",
+				"command": "cursorEnd",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)",
+				"args": {
+					"sticky": false
+				}
+			},
+			{
+				"win": "shift+win+right",
+				"command": "cursorEndSelect",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)",
+				"args": {
+					"sticky": false
+				}
+			},
+			{
+				"win": "win+left",
+				"command": "cursorHome",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "shift+win+left",
+				"command": "cursorHomeSelect",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "win+up",
+				"command": "cursorTop",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "shift+win+up",
+				"command": "cursorTopSelect",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "win+a",
+				"command": "editor.action.selectAll",
+				"when": "config.macos-key-mapper.groups.editing"
+			},
+			{
+				"win": "win+c",
+				"command": "execCopy",
+				"when": "config.macos-key-mapper.groups.editing"
+			},
+			{
+				"win": "win+x",
+				"command": "execCut",
+				"when": "config.macos-key-mapper.groups.editing"
+			},
+			{
+				"win": "win+v",
+				"command": "execPaste",
+				"when": "config.macos-key-mapper.groups.editing"
+			},
+			{
+				"win": "win+down",
+				"command": "inlineChat.arrowOutDown",
+				"when": "config.macos-key-mapper.groups.aiChat && (inlineChatFocused && inlineChatHasProvider && inlineChatInnerCursorLast && !accessibilityModeEnabled && !isEmbeddedDiffEditor)"
+			},
+			{
+				"win": "win+up",
+				"command": "inlineChat.arrowOutUp",
+				"when": "config.macos-key-mapper.groups.aiChat && (inlineChatFocused && inlineChatHasProvider && inlineChatInnerCursorFirst && !accessibilityModeEnabled && !isEmbeddedDiffEditor)"
+			},
+			{
+				"win": "shift+win+z",
+				"command": "redo",
+				"when": "config.macos-key-mapper.groups.editing"
+			},
+			{
+				"win": "win+pagedown",
+				"command": "scrollPageDown",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "win+pageup",
+				"command": "scrollPageUp",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "win+z",
+				"command": "undo",
+				"when": "config.macos-key-mapper.groups.editing"
+			},
+			{
+				"win": "win+down",
+				"command": "notebook.cell.chat.arrowOutDown",
+				"when": "config.macos-key-mapper.groups.aiChat && (inlineChatFocused && inlineChatInnerCursorLast && notebookCellChatFocused && !accessibilityModeEnabled && !notebookCellEditorFocused)"
+			},
+			{
+				"win": "win+up",
+				"command": "notebook.cell.chat.arrowOutUp",
+				"when": "config.macos-key-mapper.groups.aiChat && (inlineChatFocused && inlineChatInnerCursorFirst && notebookCellChatFocused && !accessibilityModeEnabled && !notebookCellEditorFocused)"
+			},
+			{
+				"win": "win+up",
+				"command": "notebook.cell.focusChatWidget",
+				"when": "config.macos-key-mapper.groups.aiChat && (editorTextFocus && inputFocus && notebookEditorFocused && !accessibilityModeEnabled && !isEmbeddedDiffEditor && notebookEditorCursorAtBoundary != 'bottom' && notebookEditorCursorAtBoundary != 'none')"
+			},
+			{
+				"win": "win+down",
+				"command": "notebook.cell.focusNextChatWidget",
+				"when": "config.macos-key-mapper.groups.aiChat && (editorTextFocus && inputFocus && isCompositeNotebook && !accessibilityModeEnabled && !isEmbeddedDiffEditor && !notebookCellEditorFocused && notebookEditorCursorAtBoundary != 'none' && notebookEditorCursorAtBoundary != 'top' || editorTextFocus && inputFocus && notebookCellEditorFocused && !accessibilityModeEnabled && !isCompositeNotebook && !isEmbeddedDiffEditor && notebookEditorCursorAtBoundary != 'none' && notebookEditorCursorAtBoundary != 'top')"
+			},
+			{
+				"win": "win+down",
+				"command": "inlineChat.focus",
+				"when": "config.macos-key-mapper.groups.aiChat && (editorTextFocus && inlineChatVisible && !accessibilityModeEnabled && !inlineChatFocused && !isEmbeddedDiffEditor && inlineChatOuterCursorPosition == 'above')"
+			},
+			{
+				"win": "win+up",
+				"command": "inlineChat.focus",
+				"when": "config.macos-key-mapper.groups.aiChat && (editorTextFocus && inlineChatVisible && !accessibilityModeEnabled && !inlineChatFocused && !isEmbeddedDiffEditor && inlineChatOuterCursorPosition == 'below')"
+			},
+			{
+				"win": "win+enter",
+				"command": "refactorPreview.apply",
+				"when": "config.macos-key-mapper.groups.general && (refactorPreview.enabled && refactorPreview.hasCheckedChanges && focusedView == 'refactorPreview')"
+			},
+			{
+				"win": "win+f",
+				"command": "actions.find",
+				"when": "config.macos-key-mapper.groups.search && (editorFocus || editorIsOpen)"
+			},
+			{
+				"win": "win+e",
+				"command": "actions.findWithSelection",
+				"when": "config.macos-key-mapper.groups.search"
+			},
+			{
+				"win": "win+up",
+				"command": "chat.action.focus",
+				"when": "config.macos-key-mapper.groups.aiChat && (chatCursorAtTop && inChatInput && !quickChatHasFocus)"
+			},
+			{
+				"win": "win+up",
+				"command": "chat.action.focus",
+				"when": "config.macos-key-mapper.groups.aiChat && (inChatInput && isLinux && !quickChatHasFocus || inChatInput && isWindows && !quickChatHasFocus)"
+			},
+			{
+				"win": "win+u",
+				"command": "cursorUndo",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (textInputFocus)"
+			},
+			{
+				"win": "win+backspace",
+				"command": "deleteAllLeft",
+				"when": "config.macos-key-mapper.groups.editing && (textInputFocus && !editorReadonly)"
+			},
+			{
+				"win": "win+delete",
+				"command": "deleteAllRight",
+				"when": "config.macos-key-mapper.groups.editing && (textInputFocus && !editorReadonly)"
+			},
+			{
+				"win": "win+k win+c",
+				"command": "editor.action.addCommentLine",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && !editorReadonly)"
+			},
+			{
+				"win": "win+d",
+				"command": "editor.action.addSelectionToNextFindMatch",
+				"when": "config.macos-key-mapper.groups.editing && (editorFocus)"
+			},
+			{
+				"win": "alt+win+.",
+				"command": "editor.action.autoFix",
+				"when": "config.macos-key-mapper.groups.editing && (textInputFocus && !editorReadonly && supportedCodeAction =~ /(\\s|^)quickfix\\b/)"
+			},
+			{
+				"win": "win+f2",
+				"command": "editor.action.changeAll",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && !editorReadonly)"
+			},
+			{
+				"win": "win+c",
+				"command": "editor.action.clipboardCopyAction",
+				"when": "config.macos-key-mapper.groups.editing"
+			},
+			{
+				"win": "win+x",
+				"command": "editor.action.clipboardCutAction",
+				"when": "config.macos-key-mapper.groups.editing"
+			},
+			{
+				"win": "win+v",
+				"command": "editor.action.clipboardPasteAction",
+				"when": "config.macos-key-mapper.groups.editing"
+			},
+			{
+				"win": "win+/",
+				"command": "editor.action.commentLine",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && !editorReadonly)"
+			},
+			{
+				"win": "shift+win+k",
+				"command": "editor.action.deleteLines",
+				"when": "config.macos-key-mapper.groups.editing && (textInputFocus && !editorReadonly)"
+			},
+			{
+				"win": "win+f",
+				"command": "editor.action.extensioneditor.showfind",
+				"when": "config.macos-key-mapper.groups.search && (!editorFocus && activeEditor == 'workbench.editor.extension')"
+			},
+			{
+				"win": "win+k win+f",
+				"command": "editor.action.formatSelection",
+				"when": "config.macos-key-mapper.groups.editing && (editorHasDocumentSelectionFormattingProvider && editorTextFocus && !editorReadonly)"
+			},
+			{
+				"win": "win+down",
+				"command": "editor.action.goToBottomHover",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (editorHoverFocused)"
+			},
+			{
+				"win": "win+f12",
+				"command": "editor.action.goToImplementation",
+				"when": "config.macos-key-mapper.groups.editing && (editorHasImplementationProvider && editorTextFocus)"
+			},
+			{
+				"win": "win+up",
+				"command": "editor.action.goToTopHover",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (editorHoverFocused)"
+			},
+			{
+				"win": "shift+win+.",
+				"command": "editor.action.inPlaceReplace.down",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && !editorReadonly)"
+			},
+			{
+				"win": "shift+win+,",
+				"command": "editor.action.inPlaceReplace.up",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && !editorReadonly)"
+			},
+			{
+				"win": "win+]",
+				"command": "editor.action.indentLines",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && !editorReadonly)"
+			},
+			{
+				"win": "alt+win+up",
+				"command": "editor.action.insertCursorAbove",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (editorTextFocus)"
+			},
+			{
+				"win": "alt+win+down",
+				"command": "editor.action.insertCursorBelow",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (editorTextFocus)"
+			},
+			{
+				"win": "win+enter",
+				"command": "editor.action.insertLineAfter",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && !editorReadonly)"
+			},
+			{
+				"win": "shift+win+enter",
+				"command": "editor.action.insertLineBefore",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && !editorReadonly)"
+			},
+			{
+				"win": "shift+win+\\",
+				"command": "editor.action.jumpToBracket",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (editorTextFocus)"
+			},
+			{
+				"win": "shift+win+f2",
+				"command": "editor.action.linkedEditing",
+				"when": "config.macos-key-mapper.groups.editing && (editorHasRenameProvider && editorTextFocus && !editorReadonly)"
+			},
+			{
+				"win": "win+k win+d",
+				"command": "editor.action.moveSelectionToNextFindMatch",
+				"when": "config.macos-key-mapper.groups.search && (editorFocus)"
+			},
+			{
+				"win": "win+k alt+win+down",
+				"command": "editor.action.nextCommentingRange",
+				"when": "config.macos-key-mapper.groups.editing && (accessibilityModeEnabled && commentFocused || accessibilityModeEnabled && editorFocus || accessibilityHelpIsShown && accessibilityModeEnabled && accessibleViewCurrentProviderId == 'comments')"
+			},
+			{
+				"win": "win+g",
+				"command": "editor.action.nextMatchFindAction",
+				"when": "config.macos-key-mapper.groups.search && (editorFocus)"
+			},
+			{
+				"win": "win+f3",
+				"command": "editor.action.nextSelectionMatchFindAction",
+				"when": "config.macos-key-mapper.groups.search && (editorFocus)"
+			},
+			{
+				"win": "win+[",
+				"command": "editor.action.outdentLines",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && !editorReadonly)"
+			},
+			{
+				"win": "shift+win+f12",
+				"command": "editor.action.peekImplementation",
+				"when": "config.macos-key-mapper.groups.editing && (editorHasImplementationProvider && editorTextFocus && !inReferenceSearchEditor && !isInEmbeddedEditor)"
+			},
+			{
+				"win": "win+k alt+win+up",
+				"command": "editor.action.previousCommentingRange",
+				"when": "config.macos-key-mapper.groups.editing && (accessibilityModeEnabled && commentFocused || accessibilityModeEnabled && editorFocus || accessibilityHelpIsShown && accessibilityModeEnabled && accessibleViewCurrentProviderId == 'comments')"
+			},
+			{
+				"win": "shift+win+g",
+				"command": "editor.action.previousMatchFindAction",
+				"when": "config.macos-key-mapper.groups.search && (editorFocus)"
+			},
+			{
+				"win": "shift+win+f3",
+				"command": "editor.action.previousSelectionMatchFindAction",
+				"when": "config.macos-key-mapper.groups.search && (editorFocus)"
+			},
+			{
+				"win": "win+.",
+				"command": "editor.action.quickFix",
+				"when": "config.macos-key-mapper.groups.editing && (editorHasCodeActionsProvider && textInputFocus && !editorReadonly)"
+			},
+			{
+				"win": "alt+win+backspace",
+				"command": "editor.action.removeBrackets",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus)"
+			},
+			{
+				"win": "win+k win+u",
+				"command": "editor.action.removeCommentLine",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && !editorReadonly)"
+			},
+			{
+				"win": "win+f12",
+				"command": "editor.action.revealDefinition",
+				"when": "config.macos-key-mapper.groups.editing && (editorHasDefinitionProvider && editorTextFocus && isWeb)"
+			},
+			{
+				"win": "win+k f12",
+				"command": "editor.action.revealDefinitionAside",
+				"when": "config.macos-key-mapper.groups.editing && (editorHasDefinitionProvider && editorTextFocus && !isInEmbeddedEditor)"
+			},
+			{
+				"win": "win+k win+f12",
+				"command": "editor.action.revealDefinitionAside",
+				"when": "config.macos-key-mapper.groups.editing && (editorHasDefinitionProvider && editorTextFocus && isWeb && !isInEmbeddedEditor)"
+			},
+			{
+				"win": "win+k win+k",
+				"command": "editor.action.selectFromAnchorToCursor",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && selectionAnchorSet)"
+			},
+			{
+				"win": "shift+win+l",
+				"command": "editor.action.selectHighlights",
+				"when": "config.macos-key-mapper.groups.editing && (editorFocus)"
+			},
+			{
+				"win": "win+k win+b",
+				"command": "editor.action.setSelectionAnchor",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus)"
+			},
+			{
+				"win": "win+k win+i",
+				"command": "editor.action.showHover",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus)"
+			},
+			{
+				"win": "ctrl+shift+win+right",
+				"command": "editor.action.smartSelect.expand",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (editorTextFocus)"
+			},
+			{
+				"win": "ctrl+shift+win+left",
+				"command": "editor.action.smartSelect.shrink",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (editorTextFocus)"
+			},
+			{
+				"win": "alt+win+f",
+				"command": "editor.action.startFindReplaceAction",
+				"when": "config.macos-key-mapper.groups.search && (editorFocus || editorIsOpen)"
+			},
+			{
+				"win": "win+enter",
+				"command": "editor.action.submitComment",
+				"when": "config.macos-key-mapper.groups.editing && (commentEditorFocused)"
+			},
+			{
+				"win": "shift+win+space",
+				"command": "editor.action.triggerParameterHints",
+				"when": "config.macos-key-mapper.groups.editing && (editorHasSignatureHelpProvider && editorTextFocus)"
+			},
+			{
+				"win": "win+i",
+				"command": "editor.action.triggerSuggest",
+				"when": "config.macos-key-mapper.groups.editing && (editorHasCompletionItemProvider && textInputFocus && !editorReadonly && !suggestWidgetVisible)"
+			},
+			{
+				"win": "win+k win+x",
+				"command": "editor.action.trimTrailingWhitespace",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && !editorReadonly)"
+			},
+			{
+				"win": "win+f",
+				"command": "editor.action.webvieweditor.showFind",
+				"when": "config.macos-key-mapper.groups.search && (webviewFindWidgetEnabled && !editorFocus && activeEditor == 'WebviewEditor')"
+			},
+			{
+				"win": "win+.",
+				"command": "editor.changeDropType",
+				"when": "config.macos-key-mapper.groups.editing && (dropWidgetVisible)"
+			},
+			{
+				"win": "win+.",
+				"command": "editor.changePasteType",
+				"when": "config.macos-key-mapper.groups.editing && (pasteWidgetVisible)"
+			},
+			{
+				"win": "win+k win+,",
+				"command": "editor.createFoldingRangeFromSelection",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+i",
+				"command": "editor.debug.action.showDebugHover",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && inDebugMode)"
+			},
+			{
+				"win": "alt+win+[",
+				"command": "editor.fold",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+0",
+				"command": "editor.foldAll",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+/",
+				"command": "editor.foldAllBlockComments",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+-",
+				"command": "editor.foldAllExcept",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+8",
+				"command": "editor.foldAllMarkerRegions",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+1",
+				"command": "editor.foldLevel1",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+2",
+				"command": "editor.foldLevel2",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+3",
+				"command": "editor.foldLevel3",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+4",
+				"command": "editor.foldLevel4",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+5",
+				"command": "editor.foldLevel5",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+6",
+				"command": "editor.foldLevel6",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+7",
+				"command": "editor.foldLevel7",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+[",
+				"command": "editor.foldRecursively",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+.",
+				"command": "editor.removeManualFoldingRanges",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k shift+win+l",
+				"command": "editor.toggleFoldRecursively",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "alt+win+]",
+				"command": "editor.unfold",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+j",
+				"command": "editor.unfoldAll",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+=",
+				"command": "editor.unfoldAllExcept",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+9",
+				"command": "editor.unfoldAllMarkerRegions",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+k win+]",
+				"command": "editor.unfoldRecursively",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && foldingEnabled)"
+			},
+			{
+				"win": "win+enter",
+				"command": "interactive.execute",
+				"when": "config.macos-key-mapper.groups.general && (isCompositeNotebook && activeEditor == 'workbench.editor.interactive')"
+			},
+			{
+				"win": "shift+win+v",
+				"command": "notebook.cell.pasteAbove",
+				"when": "config.macos-key-mapper.groups.editing && (notebookEditorFocused && !inputFocus)"
+			},
+			{
+				"win": "win+f",
+				"command": "repl.action.filter",
+				"when": "config.macos-key-mapper.groups.general && (inDebugRepl && textInputFocus)"
+			},
+			{
+				"win": "alt+win+f",
+				"command": "repl.action.find",
+				"when": "config.macos-key-mapper.groups.search && (inDebugRepl || inDebugRepl && focusedView == 'workbench.panel.repl.view')"
+			},
+			{
+				"win": "win+enter",
+				"command": "repl.execute",
+				"when": "config.macos-key-mapper.groups.general && (isCompositeNotebook && !notebookCellListFocused && activeEditor == 'workbench.editor.repl')"
+			},
+			{
+				"win": "win+down",
+				"command": "repl.input.focus",
+				"when": "config.macos-key-mapper.groups.general && (isCompositeNotebook && notebookEditorFocused)"
+			},
+			{
+				"win": "shift+win+r",
+				"command": "rerunSearchEditorSearch",
+				"when": "config.macos-key-mapper.groups.search && (inSearchEditor)"
+			},
+			{
+				"win": "shift+win+backspace",
+				"command": "search.searchEditor.action.deleteFileResults",
+				"when": "config.macos-key-mapper.groups.search && (inSearchEditor)"
+			},
+			{
+				"win": "win+f",
+				"command": "settings.action.search",
+				"when": "config.macos-key-mapper.groups.search && (inSettingsEditor)"
+			},
+			{
+				"win": "win+/",
+				"command": "toggleExplainMode",
+				"when": "config.macos-key-mapper.groups.general && (suggestWidgetVisible)"
+			},
+			{
+				"win": "win+k f2",
+				"command": "togglePeekWidgetFocus",
+				"when": "config.macos-key-mapper.groups.general && (inReferenceSearchEditor || referenceSearchVisible)"
+			},
+			{
+				"win": "win+k alt+win+c",
+				"command": "workbench.action.addComment",
+				"when": "config.macos-key-mapper.groups.general && (activeCursorHasCommentingRange)"
+			},
+			{
+				"win": "win+/",
+				"command": "workbench.action.chat.attachContext",
+				"when": "config.macos-key-mapper.groups.aiChat && (inChatInput && chatLocation == 'editing-session' || inChatInput && chatLocation == 'editor' || inChatInput && chatLocation == 'notebook' || inChatInput && chatLocation == 'panel' || inChatInput && chatLocation == 'terminal')"
+			},
+			{
+				"win": "win+enter",
+				"command": "workbench.action.chat.submitSecondaryAgent",
+				"when": "config.macos-key-mapper.groups.aiChat && (chatInputHasText && chatRequestIsPaused && inChatInput && !chatInputHasAgent || chatInputHasText && inChatInput && !chatInputHasAgent && !chatSessionRequestInProgress || chatInstructionsAttached && chatRequestIsPaused && inChatInput && !chatInputHasAgent || chatInstructionsAttached && inChatInput && !chatInputHasAgent && !chatSessionRequestInProgress)"
+			},
+			{
+				"win": "win+.",
+				"command": "workbench.action.chat.toggleAgentMode",
+				"when": "config.macos-key-mapper.groups.aiChat && (chatHasToolsAgent && inChatInput && !chatSessionRequestInProgress && chatLocation == 'editing-session')"
+			},
+			{
+				"win": "win+right",
+				"command": "editor.action.inlineSuggest.acceptNextWord",
+				"when": "config.macos-key-mapper.groups.editing && (inlineSuggestionVisible && !editorReadonly)"
+			},
+			{
+				"win": "alt+win+enter",
+				"command": "editor.action.replaceAll",
+				"when": "config.macos-key-mapper.groups.search && (editorFocus && findWidgetVisible)"
+			},
+			{
+				"win": "win+enter",
+				"command": "editor.action.replaceAll",
+				"when": "config.macos-key-mapper.groups.search && (editorFocus && findWidgetVisible && replaceInputFocussed)"
+			},
+			{
+				"win": "shift+win+1",
+				"command": "editor.action.replaceOne",
+				"when": "config.macos-key-mapper.groups.search && (editorFocus && findWidgetVisible)"
+			},
+			{
+				"win": "alt+win+c",
+				"command": "toggleFindCaseSensitive",
+				"when": "config.macos-key-mapper.groups.search && (editorFocus)"
+			},
+			{
+				"win": "alt+win+l",
+				"command": "toggleFindInSelection",
+				"when": "config.macos-key-mapper.groups.search && (editorFocus)"
+			},
+			{
+				"win": "alt+win+r",
+				"command": "toggleFindRegex",
+				"when": "config.macos-key-mapper.groups.search && (editorFocus)"
+			},
+			{
+				"win": "alt+win+w",
+				"command": "toggleFindWholeWord",
+				"when": "config.macos-key-mapper.groups.search && (editorFocus)"
+			},
+			{
+				"win": "alt+win+p",
+				"command": "togglePreserveCase",
+				"when": "config.macos-key-mapper.groups.general && (editorFocus)"
+			},
+			{
+				"win": "win+enter",
+				"command": "notebook.cell.chat.acceptChanges",
+				"when": "config.macos-key-mapper.groups.aiChat && (inlineChatFocused && notebookCellChatFocused && !notebookCellEditorFocused)"
+			},
+			{
+				"win": "win+i",
+				"command": "focusSuggestion",
+				"when": "config.macos-key-mapper.groups.editing && (suggestWidgetVisible && textInputFocus && !suggestWidgetHasFocusedSuggestion)"
+			},
+			{
+				"win": "win+pagedown",
+				"command": "selectNextPageSuggestion",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (suggestWidgetMultipleSuggestions && suggestWidgetVisible && textInputFocus || suggestWidgetVisible && textInputFocus && !suggestWidgetHasFocusedSuggestion)"
+			},
+			{
+				"win": "win+down",
+				"command": "selectNextSuggestion",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (suggestWidgetMultipleSuggestions && suggestWidgetVisible && textInputFocus || suggestWidgetVisible && textInputFocus && !suggestWidgetHasFocusedSuggestion)"
+			},
+			{
+				"win": "win+pageup",
+				"command": "selectPrevPageSuggestion",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (suggestWidgetMultipleSuggestions && suggestWidgetVisible && textInputFocus || suggestWidgetVisible && textInputFocus && !suggestWidgetHasFocusedSuggestion)"
+			},
+			{
+				"win": "win+up",
+				"command": "selectPrevSuggestion",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (suggestWidgetMultipleSuggestions && suggestWidgetVisible && textInputFocus || suggestWidgetVisible && textInputFocus && !suggestWidgetHasFocusedSuggestion)"
+			},
+			{
+				"win": "win+i",
+				"command": "toggleSuggestionDetails",
+				"when": "config.macos-key-mapper.groups.editing && (suggestWidgetHasFocusedSuggestion && suggestWidgetVisible && textInputFocus)"
+			},
+			{
+				"win": "win+enter",
+				"command": "acceptRenameInputWithPreview",
+				"when": "config.macos-key-mapper.groups.editing && (config.editor.rename.enablePreview && editorFocus && renameInputVisible && !isComposing)"
+			},
+			{
+				"win": "shift+win+l",
+				"command": "addCursorsAtSearchResults",
+				"when": "config.macos-key-mapper.groups.search && (fileMatchOrMatchFocus && searchViewletVisible)"
+			},
+			{
+				"win": "shift+win+;",
+				"command": "breadcrumbs.focus",
+				"when": "config.macos-key-mapper.groups.general && (breadcrumbsPossible && breadcrumbsVisible)"
+			},
+			{
+				"win": "shift+win+.",
+				"command": "breadcrumbs.focusAndSelect",
+				"when": "config.macos-key-mapper.groups.general && (breadcrumbsPossible && breadcrumbsVisible)"
+			},
+			{
+				"win": "win+enter",
+				"command": "breadcrumbs.revealFocused",
+				"when": "config.macos-key-mapper.groups.general && (breadcrumbsActive && breadcrumbsVisible)"
+			},
+			{
+				"win": "win+enter",
+				"command": "breadcrumbs.revealFocusedFromTreeAside",
+				"when": "config.macos-key-mapper.groups.general && (breadcrumbsActive && breadcrumbsVisible && listFocus && !inputFocus && !treestickyScrollFocused)"
+			},
+			{
+				"win": "shift+win+.",
+				"command": "breadcrumbs.toggleToOn",
+				"when": "config.macos-key-mapper.groups.general && (!config.breadcrumbs.enabled)"
+			},
+			{
+				"win": "win+down",
+				"command": "chat.action.focus",
+				"when": "config.macos-key-mapper.groups.aiChat && (inChat && inChatInput && quickChatHasFocus)"
+			},
+			{
+				"win": "win+c",
+				"command": "chat.inlineResourceAnchor.copyResource",
+				"when": "config.macos-key-mapper.groups.aiChat && (chatAttachmentResource)"
+			},
+			{
+				"win": "win+enter",
+				"command": "chatEditing.acceptAllFiles",
+				"when": "config.macos-key-mapper.groups.aiChat && (hasUndecidedChatEditingResource && inChatInput && !chatSessionRequestInProgress && chatLocation == 'editing-session')"
+			},
+			{
+				"win": "win+backspace",
+				"command": "chatEditing.discardAllFiles",
+				"when": "config.macos-key-mapper.groups.aiChat && (hasUndecidedChatEditingResource && inChatInput && !chatInputHasText && !chatSessionRequestInProgress && chatLocation == 'editing-session')"
+			},
+			{
+				"win": "win+enter",
+				"command": "chatEditor.action.accept",
+				"when": "config.macos-key-mapper.groups.aiChat && (chat.hasEditorModifications && editorFocus && hasUndecidedChatEditingResource)"
+			},
+			{
+				"win": "shift+win+enter",
+				"command": "chatEditor.action.acceptHunk",
+				"when": "config.macos-key-mapper.groups.aiChat && (chat.hasEditorModifications && editorFocus && hasUndecidedChatEditingResource && !chatSessionRequestInProgress)"
+			},
+			{
+				"win": "win+backspace",
+				"command": "chatEditor.action.reject",
+				"when": "config.macos-key-mapper.groups.aiChat && (chat.hasEditorModifications && editorFocus && hasUndecidedChatEditingResource)"
+			},
+			{
+				"win": "shift+win+backspace",
+				"command": "chatEditor.action.undoHunk",
+				"when": "config.macos-key-mapper.groups.aiChat && (chat.hasEditorModifications && editorFocus && hasUndecidedChatEditingResource && !chatSessionRequestInProgress)"
+			},
+			{
+				"win": "win+f",
+				"command": "commentsFocusFilter",
+				"when": "config.macos-key-mapper.groups.general && (focusedView == 'workbench.panel.comments')"
+			},
+			{
+				"win": "win+down",
+				"command": "commentsFocusViewFromFilter",
+				"when": "config.macos-key-mapper.groups.general && (commentsFilterFocus)"
+			},
+			{
+				"win": "alt+win+c",
+				"command": "copyFilePath",
+				"when": "config.macos-key-mapper.groups.general && (!editorFocus)"
+			},
+			{
+				"win": "win+k alt+win+c",
+				"command": "copyFilePath",
+				"when": "config.macos-key-mapper.groups.general && (editorFocus)"
+			},
+			{
+				"win": "shift+alt+win+c",
+				"command": "copyRelativeFilePath",
+				"when": "config.macos-key-mapper.groups.general && (!editorFocus)"
+			},
+			{
+				"win": "win+k shift+alt+win+c",
+				"command": "copyRelativeFilePath",
+				"when": "config.macos-key-mapper.groups.general && (editorFocus)"
+			},
+			{
+				"win": "win+left",
+				"command": "cursorWordAccessibilityLeft",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (accessibilityModeEnabled && isWindows && textInputFocus && focusedView == 'workbench.panel.output')"
+			},
+			{
+				"win": "shift+win+left",
+				"command": "cursorWordAccessibilityLeftSelect",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (accessibilityModeEnabled && isWindows && textInputFocus && focusedView == 'workbench.panel.output')"
+			},
+			{
+				"win": "win+right",
+				"command": "cursorWordAccessibilityRight",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (accessibilityModeEnabled && isWindows && textInputFocus && focusedView == 'workbench.panel.output')"
+			},
+			{
+				"win": "shift+win+right",
+				"command": "cursorWordAccessibilityRightSelect",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (accessibilityModeEnabled && isWindows && textInputFocus && focusedView == 'workbench.panel.output')"
+			},
+			{
+				"win": "win+enter",
+				"command": "debug.openBreakpointToSide",
+				"when": "config.macos-key-mapper.groups.general && (breakpointsFocused)"
+			},
+			{
+				"win": "win+f5",
+				"command": "debug.openView",
+				"when": "config.macos-key-mapper.groups.general && (!debuggersAvailable)"
+			},
+			{
+				"win": "win+backspace",
+				"command": "debug.removeBreakpoint",
+				"when": "config.macos-key-mapper.groups.general && (breakpointsFocused && !breakpointInputFocused)"
+			},
+			{
+				"win": "win+backspace",
+				"command": "debug.removeWatchExpression",
+				"when": "config.macos-key-mapper.groups.general && (watchExpressionsFocused && !expressionSelected)"
+			},
+			{
+				"win": "alt+win+pagedown",
+				"command": "editor.action.accessibleViewNextCodeBlock",
+				"when": "config.macos-key-mapper.groups.editing && (accessibleViewContainsCodeBlocks && accessibleViewCurrentProviderId == 'inlineChat' || accessibleViewContainsCodeBlocks && accessibleViewCurrentProviderId == 'panelChat' || accessibleViewContainsCodeBlocks && accessibleViewCurrentProviderId == 'quickChat')"
+			},
+			{
+				"win": "alt+win+pageup",
+				"command": "editor.action.accessibleViewPreviousCodeBlock",
+				"when": "config.macos-key-mapper.groups.editing && (accessibleViewContainsCodeBlocks && accessibleViewCurrentProviderId == 'inlineChat' || accessibleViewContainsCodeBlocks && accessibleViewCurrentProviderId == 'panelChat' || accessibleViewContainsCodeBlocks && accessibleViewCurrentProviderId == 'quickChat')"
+			},
+			{
+				"win": "win+k win+k",
+				"command": "editor.action.defineKeybinding",
+				"when": "config.macos-key-mapper.groups.editing && (resource == 'vscode-userdata:/Users/hwong/Library/Application%20Support/Code/User/profiles/-2f2d25a0/keybindings.json')"
+			},
+			{
+				"win": "alt+win+o",
+				"command": "editor.action.toggleOvertypeInsertMode",
+				"when": "config.macos-key-mapper.groups.editing"
+			},
+			{
+				"win": "win+i",
+				"command": "inlineChat.holdForSpeech",
+				"when": "config.macos-key-mapper.groups.aiChat && (hasSpeechProvider && inlineChatHasProvider && inlineChatVisible && textInputFocus)"
+			},
+			{
+				"win": "win+r",
+				"command": "inlineChat.regenerate",
+				"when": "config.macos-key-mapper.groups.aiChat && (inlineChatHasProvider && inlineChatVisible)"
+			},
+			{
+				"win": "win+i",
+				"command": "inlineChat.start",
+				"when": "config.macos-key-mapper.groups.aiChat && (editorFocus && inlineChatHasProvider && inlineChatPossible && !editorReadonly && !editorSimpleInput)"
+			},
+			{
+				"win": "win+k i",
+				"command": "inlineChat.startWithCurrentLine",
+				"when": "config.macos-key-mapper.groups.aiChat && (inlineChatHasProvider && !editorReadonly && !inlineChatVisible)"
+			},
+			{
+				"win": "win+z",
+				"command": "inlineChat.unstash",
+				"when": "config.macos-key-mapper.groups.aiChat && (inlineChatHasStashedSession && !editorReadonly)"
+			},
+			{
+				"win": "win+down",
+				"command": "inlineChat.viewInChat",
+				"when": "config.macos-key-mapper.groups.aiChat && (inChatInput && inlineChatHasProvider && inlineChatVisible)"
+			},
+			{
+				"win": "win+i",
+				"command": "inlineChat2.reveal",
+				"when": "config.macos-key-mapper.groups.aiChat && (inlineChatHasEditsAgent && inlineChatHasSession)"
+			},
+			{
+				"win": "win+i",
+				"command": "inlineChat2.start",
+				"when": "config.macos-key-mapper.groups.aiChat && (editorFocus && inlineChatHasEditsAgent && inlineChatPossible && !editorReadonly && !editorSimpleInput && !inlineChatHasSession)"
+			},
+			{
+				"win": "win+i",
+				"command": "inlineChat2.stop",
+				"when": "config.macos-key-mapper.groups.aiChat && (inlineChatHasEditsAgent && inlineChatVisible && inlineChatHasSession == 'empty')"
+			},
+			{
+				"win": "win+up",
+				"command": "interactive.history.focus",
+				"when": "config.macos-key-mapper.groups.general && (isCompositeNotebook && isLinux && !notebookEditorFocused || isCompositeNotebook && isWindows && !notebookEditorFocused)"
+			},
+			{
+				"win": "win+down",
+				"command": "interactive.scrollToBottom",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (activeEditor == 'workbench.editor.interactive')"
+			},
+			{
+				"win": "win+up",
+				"command": "interactive.scrollToTop",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (activeEditor == 'workbench.editor.interactive')"
+			},
+			{
+				"win": "win+k win+a",
+				"command": "keybindings.editor.addKeybinding",
+				"when": "config.macos-key-mapper.groups.general && (inKeybindings && keybindingFocus)"
+			},
+			{
+				"win": "win+c",
+				"command": "keybindings.editor.copyKeybindingEntry",
+				"when": "config.macos-key-mapper.groups.general && (inKeybindings && keybindingFocus && !whenFocus)"
+			},
+			{
+				"win": "win+k win+e",
+				"command": "keybindings.editor.defineWhenExpression",
+				"when": "config.macos-key-mapper.groups.general && (inKeybindings && keybindingFocus)"
+			},
+			{
+				"win": "win+down",
+				"command": "keybindings.editor.focusKeybindings",
+				"when": "config.macos-key-mapper.groups.general && (inKeybindings && inKeybindingsSearch)"
+			},
+			{
+				"win": "alt+win+k",
+				"command": "keybindings.editor.recordSearchKeys",
+				"when": "config.macos-key-mapper.groups.search && (inKeybindings && inKeybindingsSearch)"
+			},
+			{
+				"win": "win+backspace",
+				"command": "keybindings.editor.removeKeybinding",
+				"when": "config.macos-key-mapper.groups.general && (inKeybindings && keybindingFocus && !inputFocus)"
+			},
+			{
+				"win": "win+f",
+				"command": "keybindings.editor.searchKeybindings",
+				"when": "config.macos-key-mapper.groups.search && (inKeybindings)"
+			},
+			{
+				"win": "alt+win+p",
+				"command": "keybindings.editor.toggleSortByPrecedence",
+				"when": "config.macos-key-mapper.groups.general && (inKeybindings)"
+			},
+			{
+				"win": "win+up",
+				"command": "list.collapse",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (listFocus && treeElementCanCollapse && !inputFocus && !treestickyScrollFocused || listFocus && treeElementHasParent && !inputFocus && !treestickyScrollFocused)"
+			},
+			{
+				"win": "shift+win+up",
+				"command": "list.collapseAll",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (listFocus && !inputFocus && !treestickyScrollFocused)"
+			},
+			{
+				"win": "win+left",
+				"command": "list.collapseAll",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (listFocus && !inputFocus && !treestickyScrollFocused)"
+			},
+			{
+				"win": "alt+win+f",
+				"command": "list.find",
+				"when": "config.macos-key-mapper.groups.search && (listFocus && listSupportsFind)"
+			},
+			{
+				"win": "win+down",
+				"command": "list.scrollDown",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (listFocus && !inputFocus && !treestickyScrollFocused && listScrollAtBoundary != 'both' && listScrollAtBoundary != 'bottom')"
+			},
+			{
+				"win": "win+up",
+				"command": "list.scrollUp",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (listFocus && !inputFocus && !treestickyScrollFocused && listScrollAtBoundary != 'both' && listScrollAtBoundary != 'top')"
+			},
+			{
+				"win": "win+down",
+				"command": "list.select",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (listFocus && !inputFocus && !treestickyScrollFocused)"
+			},
+			{
+				"win": "win+a",
+				"command": "list.selectAll",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (listFocus && listSupportsMultiselect && !inputFocus && !treestickyScrollFocused)"
+			},
+			{
+				"win": "win+k win+i",
+				"command": "list.showHover",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (listFocus && !inputFocus && !treestickyScrollFocused)"
+			},
+			{
+				"win": "shift+win+enter",
+				"command": "list.toggleSelection",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (listFocus && !inputFocus && !treestickyScrollFocused)"
+			},
+			{
+				"win": "win+d",
+				"command": "notebook.addFindMatchToSelection",
+				"when": "config.macos-key-mapper.groups.search && (config.notebook.multiCursor.enabled && notebookCellEditorFocused && activeEditor == 'workbench.editor.notebook')"
+			},
+			{
+				"win": "win+enter",
+				"command": "notebook.cell.chat.acceptChanges",
+				"when": "config.macos-key-mapper.groups.aiChat && (notebookEditorFocused && !inputFocus && !notebookCellEditorFocused && notebookChatOuterFocusPosition == 'below')"
+			},
+			{
+				"win": "win+down",
+				"command": "notebook.cell.chat.focus",
+				"when": "config.macos-key-mapper.groups.aiChat && (notebookEditorFocused && !inputFocus && notebookChatOuterFocusPosition == 'above')"
+			},
+			{
+				"win": "win+up",
+				"command": "notebook.cell.chat.focus",
+				"when": "config.macos-key-mapper.groups.aiChat && (notebookEditorFocused && !inputFocus && notebookChatOuterFocusPosition == 'below')"
+			},
+			{
+				"win": "win+down",
+				"command": "notebook.cell.chat.focusNextCell",
+				"when": "config.macos-key-mapper.groups.aiChat && (inlineChatFocused && notebookCellChatFocused)"
+			},
+			{
+				"win": "win+up",
+				"command": "notebook.cell.chat.focusPreviousCell",
+				"when": "config.macos-key-mapper.groups.aiChat && (inlineChatFocused && notebookCellChatFocused)"
+			},
+			{
+				"win": "win+k i",
+				"command": "notebook.cell.chat.start",
+				"when": "config.macos-key-mapper.groups.aiChat && (config.notebook.experimental.cellChat && notebookChatAgentRegistered && notebookEditable && notebookEditorFocused && !inputFocus || config.notebook.experimental.generate && notebookChatAgentRegistered && notebookEditable && notebookEditorFocused && !inputFocus)"
+			},
+			{
+				"win": "win+i",
+				"command": "notebook.cell.chat.start",
+				"when": "config.macos-key-mapper.groups.aiChat && (config.notebook.experimental.cellChat && notebookChatAgentRegistered && notebookEditable && notebookEditorFocused && !inputFocus || config.notebook.experimental.generate && notebookChatAgentRegistered && notebookEditable && notebookEditorFocused && !inputFocus)"
+			},
+			{
+				"win": "win+k win+c",
+				"command": "notebook.cell.collapseCellInput",
+				"when": "config.macos-key-mapper.groups.editing && (notebookCellListFocused && !inputFocus && !notebookCellInputIsCollapsed)"
+			},
+			{
+				"win": "win+k t",
+				"command": "notebook.cell.collapseCellOutput",
+				"when": "config.macos-key-mapper.groups.editing && (notebookCellHasOutputs && notebookCellListFocused && !inputFocus && !notebookCellOutputIsCollapsed)"
+			},
+			{
+				"win": "win+backspace",
+				"command": "notebook.cell.delete",
+				"when": "config.macos-key-mapper.groups.editing && (notebookEditorFocused && !inputFocus && !notebookOutputInputFocused)"
+			},
+			{
+				"win": "win+k win+c",
+				"command": "notebook.cell.expandCellInput",
+				"when": "config.macos-key-mapper.groups.editing && (notebookCellInputIsCollapsed && notebookCellListFocused)"
+			},
+			{
+				"win": "win+k t",
+				"command": "notebook.cell.expandCellOutput",
+				"when": "config.macos-key-mapper.groups.editing && (notebookCellListFocused && notebookCellOutputIsCollapsed)"
+			},
+			{
+				"win": "win+down",
+				"command": "notebook.cell.focusInOutput",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (isWindows && notebookCellHasOutputs && notebookEditorFocused && !isCompositeNotebook)"
+			},
+			{
+				"win": "ctrl+win+down",
+				"command": "notebook.cell.focusInOutput",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (notebookCellHasOutputs && notebookEditorFocused)"
+			},
+			{
+				"win": "ctrl+win+up",
+				"command": "notebook.cell.focusOutOutput",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (notebookEditorFocused && notebookOutputFocused)"
+			},
+			{
+				"win": "shift+win+enter",
+				"command": "notebook.cell.insertCodeCellAbove",
+				"when": "config.macos-key-mapper.groups.editing && (notebookCellListFocused && !inputFocus)"
+			},
+			{
+				"win": "win+enter",
+				"command": "notebook.cell.insertCodeCellBelow",
+				"when": "config.macos-key-mapper.groups.editing && (notebookCellListFocused && !inputFocus && notebookChatOuterFocusPosition == '')"
+			},
+			{
+				"win": "win+.",
+				"command": "notebook.cell.openFailureActions",
+				"when": "config.macos-key-mapper.groups.editing && (notebookCellFocused && notebookCellHasErrorDiagnostics && !notebookCellEditorFocused)"
+			},
+			{
+				"win": "win+k shift+win+\\",
+				"command": "notebook.cell.split",
+				"when": "config.macos-key-mapper.groups.editing && (editorTextFocus && notebookCellEditable && notebookEditable && notebookEditorFocused)"
+			},
+			{
+				"win": "win+k y",
+				"command": "notebook.cell.toggleOutputScrolling",
+				"when": "config.macos-key-mapper.groups.editing && (notebookCellHasOutputs && notebookCellListFocused && !inputFocus)"
+			},
+			{
+				"win": "win+/",
+				"command": "notebook.commentSelectedCells",
+				"when": "config.macos-key-mapper.groups.editing && (notebookEditable && notebookEditorFocused && !inputFocus)"
+			},
+			{
+				"win": "win+f",
+				"command": "notebook.find",
+				"when": "config.macos-key-mapper.groups.search && (notebookEditorFocused && !editorFocus && activeEditor == 'workbench.editor.interactive' || notebookEditorFocused && !editorFocus && activeEditor == 'workbench.editor.notebook')"
+			},
+			{
+				"win": "win+end",
+				"command": "notebook.focusBottom",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (notebookEditorFocused && !inputFocus)"
+			},
+			{
+				"win": "win+down",
+				"command": "notebook.focusBottom",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (notebookEditorFocused && !inputFocus && notebookChatOuterFocusPosition == '')"
+			},
+			{
+				"win": "ctrl+win+down",
+				"command": "notebook.focusNextEditor",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (notebookEditorFocused && notebookOutputFocused)"
+			},
+			{
+				"win": "win+home",
+				"command": "notebook.focusTop",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (notebookEditorFocused && !inputFocus)"
+			},
+			{
+				"win": "win+up",
+				"command": "notebook.focusTop",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (notebookEditorFocused && !inputFocus && notebookChatOuterFocusPosition == '')"
+			},
+			{
+				"win": "alt+win+[",
+				"command": "notebook.fold",
+				"when": "config.macos-key-mapper.groups.editing && (notebookEditorFocused && !inputFocus && activeEditor == 'workbench.editor.notebook')"
+			},
+			{
+				"win": "shift+win+l",
+				"command": "notebook.selectAllFindMatches",
+				"when": "config.macos-key-mapper.groups.search && (config.notebook.multiCursor.enabled && notebookFindWidgetFocused || config.notebook.multiCursor.enabled && notebookCellEditorFocused && activeEditor == 'workbench.editor.notebook')"
+			},
+			{
+				"win": "alt+win+]",
+				"command": "notebook.unfold",
+				"when": "config.macos-key-mapper.groups.editing && (notebookEditorFocused && !inputFocus && activeEditor == 'workbench.editor.notebook')"
+			},
+			{
+				"win": "shift+win+a",
+				"command": "notification.acceptPrimaryAction",
+				"when": "config.macos-key-mapper.groups.general && (notificationFocus || notificationToastsVisible)"
+			},
+			{
+				"win": "win+backspace",
+				"command": "notification.clear",
+				"when": "config.macos-key-mapper.groups.general && (notificationFocus)"
+			},
+			{
+				"win": "win+k shift+win+n",
+				"command": "notifications.showList",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+c",
+				"command": "problems.action.copy",
+				"when": "config.macos-key-mapper.groups.general && (problemsVisibility && !relatedInformationFocus && focusedView == 'workbench.panel.markers.view')"
+			},
+			{
+				"win": "win+f",
+				"command": "problems.action.focusFilter",
+				"when": "config.macos-key-mapper.groups.general && (focusedView == 'workbench.panel.markers.view')"
+			},
+			{
+				"win": "win+down",
+				"command": "problems.action.focusProblemsFromFilter",
+				"when": "config.macos-key-mapper.groups.general && (problemsFilterFocus)"
+			},
+			{
+				"win": "win+down",
+				"command": "problems.action.open",
+				"when": "config.macos-key-mapper.groups.general && (problemFocus)"
+			},
+			{
+				"win": "win+.",
+				"command": "problems.action.showQuickFixes",
+				"when": "config.macos-key-mapper.groups.general && (problemFocus)"
+			},
+			{
+				"win": "ctrl+alt+win+home",
+				"command": "quickInput.first",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "ctrl+win+home",
+				"command": "quickInput.first",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "ctrl+alt+win+end",
+				"command": "quickInput.last",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "ctrl+win+end",
+				"command": "quickInput.last",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "ctrl+alt+win+down",
+				"command": "quickInput.nextSeparator",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "ctrl+win+down",
+				"command": "quickInput.nextSeparator",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "alt+win+down",
+				"command": "quickInput.nextSeparator",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "win+down",
+				"command": "quickInput.nextSeparatorWithQuickAccessFallback",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "ctrl+alt+win+pagedown",
+				"command": "quickInput.pageNext",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "alt+win+pagedown",
+				"command": "quickInput.pageNext",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "ctrl+win+pagedown",
+				"command": "quickInput.pageNext",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "win+pagedown",
+				"command": "quickInput.pageNext",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "ctrl+alt+win+pageup",
+				"command": "quickInput.pagePrevious",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "alt+win+pageup",
+				"command": "quickInput.pagePrevious",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "ctrl+win+pageup",
+				"command": "quickInput.pagePrevious",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "win+pageup",
+				"command": "quickInput.pagePrevious",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "ctrl+alt+win+up",
+				"command": "quickInput.previousSeparator",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "ctrl+win+up",
+				"command": "quickInput.previousSeparator",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "alt+win+up",
+				"command": "quickInput.previousSeparator",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "win+up",
+				"command": "quickInput.previousSeparatorWithQuickAccessFallback",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inQuickInput && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "alt+win+r",
+				"command": "revealFileInOS",
+				"when": "config.macos-key-mapper.groups.general && (!editorFocus)"
+			},
+			{
+				"win": "win+down",
+				"command": "revealReference",
+				"when": "config.macos-key-mapper.groups.general && (listFocus && referenceSearchVisible && !inputFocus && !treeElementCanCollapse && !treeElementCanExpand && !treestickyScrollFocused)"
+			},
+			{
+				"win": "alt+win+s",
+				"command": "saveAll",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+enter",
+				"command": "scm.acceptInput",
+				"when": "config.macos-key-mapper.groups.general && (scmRepository)"
+			},
+			{
+				"win": "win+c",
+				"command": "search.action.copyMatch",
+				"when": "config.macos-key-mapper.groups.search && (fileMatchOrMatchFocus)"
+			},
+			{
+				"win": "alt+win+c",
+				"command": "search.action.copyPath",
+				"when": "config.macos-key-mapper.groups.search && (fileMatchOrFolderMatchWithResourceFocus)"
+			},
+			{
+				"win": "win+up",
+				"command": "search.action.focusSearchFromResults",
+				"when": "config.macos-key-mapper.groups.search && (accessibilityModeEnabled && searchViewletVisible || firstMatchFocus && searchViewletVisible)"
+			},
+			{
+				"win": "win+enter",
+				"command": "search.action.openInEditor",
+				"when": "config.macos-key-mapper.groups.search && (hasSearchResult && searchViewletFocus)"
+			},
+			{
+				"win": "win+down",
+				"command": "search.action.openResult",
+				"when": "config.macos-key-mapper.groups.search && (fileMatchOrMatchFocus && searchViewletVisible)"
+			},
+			{
+				"win": "win+backspace",
+				"command": "search.action.remove",
+				"when": "config.macos-key-mapper.groups.search && (fileMatchOrMatchFocus && searchViewletVisible)"
+			},
+			{
+				"win": "shift+win+1",
+				"command": "search.action.replace",
+				"when": "config.macos-key-mapper.groups.search && (isEditableItem && matchFocus && replaceActive && searchViewletVisible)"
+			},
+			{
+				"win": "alt+win+enter",
+				"command": "search.action.replaceAll",
+				"when": "config.macos-key-mapper.groups.search && (replaceActive && searchViewletVisible && !findWidgetVisible)"
+			},
+			{
+				"win": "shift+win+enter",
+				"command": "search.action.replaceAllInFile",
+				"when": "config.macos-key-mapper.groups.search && (fileMatchFocus && isEditableItem && replaceActive && searchViewletVisible)"
+			},
+			{
+				"win": "shift+win+1",
+				"command": "search.action.replaceAllInFile",
+				"when": "config.macos-key-mapper.groups.search && (fileMatchFocus && isEditableItem && replaceActive && searchViewletVisible)"
+			},
+			{
+				"win": "shift+win+enter",
+				"command": "search.action.replaceAllInFolder",
+				"when": "config.macos-key-mapper.groups.search && (folderMatchFocus && isEditableItem && replaceActive && searchViewletVisible)"
+			},
+			{
+				"win": "shift+win+1",
+				"command": "search.action.replaceAllInFolder",
+				"when": "config.macos-key-mapper.groups.search && (folderMatchFocus && isEditableItem && replaceActive && searchViewletVisible)"
+			},
+			{
+				"win": "win+down",
+				"command": "search.focus.nextInputBox",
+				"when": "config.macos-key-mapper.groups.search && (inSearchEditor && inputBoxFocus || inputBoxFocus && searchViewletVisible)"
+			},
+			{
+				"win": "win+up",
+				"command": "search.focus.previousInputBox",
+				"when": "config.macos-key-mapper.groups.search && (inSearchEditor && inputBoxFocus || inputBoxFocus && searchViewletVisible && !searchInputBoxFocus)"
+			},
+			{
+				"win": "shift+win+l",
+				"command": "selectAllSearchEditorMatches",
+				"when": "config.macos-key-mapper.groups.search && (inSearchEditor)"
+			},
+			{
+				"win": "win+; win+x",
+				"command": "testing.cancelRun",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+; shift+win+a",
+				"command": "testing.coverageAll",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+; shift+win+c",
+				"command": "testing.coverageAtCursor",
+				"when": "config.macos-key-mapper.groups.general && (editorTextFocus)"
+			},
+			{
+				"win": "win+; shift+win+f",
+				"command": "testing.coverageCurrentFile",
+				"when": "config.macos-key-mapper.groups.general && (editorTextFocus)"
+			},
+			{
+				"win": "win+; shift+win+l",
+				"command": "testing.coverageLastRun",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+; win+a",
+				"command": "testing.debugAll",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+; win+c",
+				"command": "testing.debugAtCursor",
+				"when": "config.macos-key-mapper.groups.general && (editorTextFocus)"
+			},
+			{
+				"win": "win+; win+f",
+				"command": "testing.debugCurrentFile",
+				"when": "config.macos-key-mapper.groups.general && (editorTextFocus)"
+			},
+			{
+				"win": "win+; win+e",
+				"command": "testing.debugFailTests",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+; win+m",
+				"command": "testing.openOutputPeek",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+; e",
+				"command": "testing.reRunFailTests",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+; l",
+				"command": "testing.reRunLastRun",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+; win+r",
+				"command": "testing.refreshTests",
+				"when": "config.macos-key-mapper.groups.general && (testing.canRefresh)"
+			},
+			{
+				"win": "win+; a",
+				"command": "testing.runAll",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+; c",
+				"command": "testing.runAtCursor",
+				"when": "config.macos-key-mapper.groups.general && (editorTextFocus)"
+			},
+			{
+				"win": "win+; f",
+				"command": "testing.runCurrentFile",
+				"when": "config.macos-key-mapper.groups.general && (editorTextFocus)"
+			},
+			{
+				"win": "win+; win+o",
+				"command": "testing.showMostRecentOutput",
+				"when": "config.macos-key-mapper.groups.general && (testing.hasAnyResults)"
+			},
+			{
+				"win": "win+; shift+win+i",
+				"command": "testing.toggleInlineCoverage",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+; win+i",
+				"command": "testing.toggleInlineTestOutput",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "alt+win+c",
+				"command": "toggleSearchCaseSensitive",
+				"when": "config.macos-key-mapper.groups.search && (searchViewletFocus && !fileMatchOrFolderMatchFocus)"
+			},
+			{
+				"win": "alt+win+c",
+				"command": "toggleSearchEditorCaseSensitive",
+				"when": "config.macos-key-mapper.groups.search && (inSearchEditor && searchInputBoxFocus)"
+			},
+			{
+				"win": "alt+win+l",
+				"command": "toggleSearchEditorContextLines",
+				"when": "config.macos-key-mapper.groups.search && (inSearchEditor)"
+			},
+			{
+				"win": "alt+win+r",
+				"command": "toggleSearchEditorRegex",
+				"when": "config.macos-key-mapper.groups.search && (inSearchEditor && searchInputBoxFocus)"
+			},
+			{
+				"win": "alt+win+w",
+				"command": "toggleSearchEditorWholeWord",
+				"when": "config.macos-key-mapper.groups.search && (inSearchEditor && searchInputBoxFocus)"
+			},
+			{
+				"win": "alt+win+p",
+				"command": "toggleSearchPreserveCase",
+				"when": "config.macos-key-mapper.groups.search && (searchViewletFocus)"
+			},
+			{
+				"win": "alt+win+r",
+				"command": "toggleSearchRegex",
+				"when": "config.macos-key-mapper.groups.search && (searchViewletFocus)"
+			},
+			{
+				"win": "alt+win+w",
+				"command": "toggleSearchWholeWord",
+				"when": "config.macos-key-mapper.groups.search && (searchViewletFocus)"
+			},
+			{
+				"win": "ctrl+alt+win+n",
+				"command": "welcome.showNewFileEntries",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+down",
+				"command": "widgetNavigation.focusNext",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inputFocus && navigableContainerFocused || navigableContainerFocused && treestickyScrollFocused || navigableContainerFocused && !listFocus || navigableContainerFocused && listScrollAtBoundary == 'both' || navigableContainerFocused && listScrollAtBoundary == 'bottom')"
+			},
+			{
+				"win": "win+up",
+				"command": "widgetNavigation.focusPrevious",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (inputFocus && navigableContainerFocused || navigableContainerFocused && treestickyScrollFocused || navigableContainerFocused && !listFocus || navigableContainerFocused && listScrollAtBoundary == 'both' || navigableContainerFocused && listScrollAtBoundary == 'top')"
+			},
+			{
+				"win": "win+escape",
+				"command": "workbench.action.chat.cancel",
+				"when": "config.macos-key-mapper.groups.aiChat"
+			},
+			{
+				"win": "win+down",
+				"command": "workbench.action.chat.focusInput",
+				"when": "config.macos-key-mapper.groups.aiChat && (inChat && !inChatInput && !quickChatHasFocus)"
+			},
+			{
+				"win": "win+up",
+				"command": "workbench.action.chat.focusInput",
+				"when": "config.macos-key-mapper.groups.aiChat && (inChat && quickChatHasFocus && !inChatInput)"
+			},
+			{
+				"win": "win+i",
+				"command": "workbench.action.chat.holdToVoiceChatInChatView",
+				"when": "config.macos-key-mapper.groups.aiChat && (chatIsEnabled && hasSpeechProvider && !chatSessionRequestInProgress && !editorFocus && !inChatInput && !inlineChatFocused && !notebookEditorFocused)"
+			},
+			{
+				"win": "alt+win+pagedown",
+				"command": "workbench.action.chat.nextCodeBlock",
+				"when": "config.macos-key-mapper.groups.aiChat && (chatIsEnabled && inChat)"
+			},
+			{
+				"win": "win+f9",
+				"command": "workbench.action.chat.nextFileTree",
+				"when": "config.macos-key-mapper.groups.aiChat && (chatIsEnabled && inChat)"
+			},
+			{
+				"win": "ctrl+win+i",
+				"command": "workbench.action.chat.open",
+				"when": "config.macos-key-mapper.groups.aiChat"
+			},
+			{
+				"win": "shift+win+i",
+				"command": "workbench.action.chat.openEditSession",
+				"when": "config.macos-key-mapper.groups.aiChat && (chatEditingParticipantRegistered && view != 'workbench.panel.chat.view.edits')"
+			},
+			{
+				"win": "alt+win+pageup",
+				"command": "workbench.action.chat.previousCodeBlock",
+				"when": "config.macos-key-mapper.groups.aiChat && (chatIsEnabled && inChat)"
+			},
+			{
+				"win": "shift+win+f9",
+				"command": "workbench.action.chat.previousFileTree",
+				"when": "config.macos-key-mapper.groups.aiChat && (chatIsEnabled && inChat)"
+			},
+			{
+				"win": "win+backspace",
+				"command": "workbench.action.chat.remove",
+				"when": "config.macos-key-mapper.groups.aiChat && (inChat && !inChatInput && chatLocation != 'editing-session')"
+			},
+			{
+				"win": "alt+win+enter",
+				"command": "workbench.action.chat.sendToChatEditing",
+				"when": "config.macos-key-mapper.groups.aiChat && (chatEditingParticipantRegistered && chatInputHasText && chatIsEnabled && chatRequestIsPaused && !chatInputHasAgent && chatLocation != 'editing-session' && chatLocation != 'editor' || chatEditingParticipantRegistered && chatInputHasText && chatIsEnabled && !chatInputHasAgent && !chatSessionRequestInProgress && chatLocation != 'editing-session' && chatLocation != 'editor' || chatEditingParticipantRegistered && chatInstructionsAttached && chatIsEnabled && chatRequestIsPaused && !chatInputHasAgent && chatLocation != 'editing-session' && chatLocation != 'editor' || chatEditingParticipantRegistered && chatInstructionsAttached && chatIsEnabled && !chatInputHasAgent && !chatSessionRequestInProgress && chatLocation != 'editing-session' && chatLocation != 'editor')"
+			},
+			{
+				"win": "shift+win+enter",
+				"command": "workbench.action.chat.sendToNewChat",
+				"when": "config.macos-key-mapper.groups.aiChat && (chatInputHasText && chatRequestIsPaused && inChatInput || chatInputHasText && inChatInput && !chatSessionRequestInProgress || chatInstructionsAttached && chatRequestIsPaused && inChatInput || chatInstructionsAttached && inChatInput && !chatSessionRequestInProgress)"
+			},
+			{
+				"win": "win+i",
+				"command": "workbench.action.chat.startVoiceChat",
+				"when": "config.macos-key-mapper.groups.aiChat && (chatIsEnabled && hasSpeechProvider && inChatInput && !chatSessionRequestInProgress && !editorFocus && !notebookEditorFocused && !scopedVoiceChatGettingReady && !speechToTextInProgress || chatIsEnabled && hasSpeechProvider && inlineChatFocused && !chatSessionRequestInProgress && !editorFocus && !notebookEditorFocused && !scopedVoiceChatGettingReady && !speechToTextInProgress)"
+			},
+			{
+				"win": "win+i",
+				"command": "workbench.action.chat.stopListeningAndSubmit",
+				"when": "config.macos-key-mapper.groups.aiChat && (inChatInput && voiceChatInProgress && scopedVoiceChatInProgress == 'editor' || inChatInput && voiceChatInProgress && scopedVoiceChatInProgress == 'inline' || inChatInput && voiceChatInProgress && scopedVoiceChatInProgress == 'quick' || inChatInput && voiceChatInProgress && scopedVoiceChatInProgress == 'view' || inlineChatFocused && voiceChatInProgress && scopedVoiceChatInProgress == 'editor' || inlineChatFocused && voiceChatInProgress && scopedVoiceChatInProgress == 'inline' || inlineChatFocused && voiceChatInProgress && scopedVoiceChatInProgress == 'quick' || inlineChatFocused && voiceChatInProgress && scopedVoiceChatInProgress == 'view')"
+			},
+			{
+				"win": "win+backspace",
+				"command": "workbench.action.chat.undoEdits",
+				"when": "config.macos-key-mapper.groups.aiChat && (inChat && !inChatInput && chatLocation == 'editing-session')"
+			},
+			{
+				"win": "win+w",
+				"command": "workbench.action.closeActiveEditor",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k win+w",
+				"command": "workbench.action.closeAllEditors",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k shift+win+w",
+				"command": "workbench.action.closeAllGroups",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k w",
+				"command": "workbench.action.closeEditorsInGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k f",
+				"command": "workbench.action.closeFolder",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (emptyWorkspaceSupport && workbenchState != 'empty')"
+			},
+			{
+				"win": "win+w",
+				"command": "workbench.action.closeGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (activeEditorGroupEmpty && multipleEditorGroups)"
+			},
+			{
+				"win": "alt+win+t",
+				"command": "workbench.action.closeOtherEditors",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k u",
+				"command": "workbench.action.closeUnmodifiedEditors",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "shift+win+w",
+				"command": "workbench.action.closeWindow",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+w",
+				"command": "workbench.action.closeWindow",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (!editorIsOpen && !multipleEditorGroups)"
+			},
+			{
+				"win": "win+k shift+o",
+				"command": "workbench.action.compareEditor.openSide",
+				"when": "config.macos-key-mapper.groups.general && (inDiffEditor)"
+			},
+			{
+				"win": "win+k o",
+				"command": "workbench.action.copyEditorToNewWindow",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (activeEditor)"
+			},
+			{
+				"win": "shift+win+f5",
+				"command": "workbench.action.debug.restart",
+				"when": "config.macos-key-mapper.groups.general && (inDebugMode)"
+			},
+			{
+				"win": "win+f11",
+				"command": "workbench.action.debug.stepIntoTarget",
+				"when": "config.macos-key-mapper.groups.general && (inDebugMode && stepIntoTargetsSupported && debugState == 'stopped')"
+			},
+			{
+				"win": "win+k m",
+				"command": "workbench.action.editor.changeLanguageMode",
+				"when": "config.macos-key-mapper.groups.general && (!notebookEditorFocused)"
+			},
+			{
+				"win": "alt+win+v",
+				"command": "workbench.action.editorDictation.start",
+				"when": "config.macos-key-mapper.groups.general && (hasSpeechProvider && !editorReadonly && !speechToTextInProgress)"
+			},
+			{
+				"win": "win+k p",
+				"command": "workbench.action.files.copyPathOfActiveFile",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+n",
+				"command": "workbench.action.files.newUntitledFile",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+o",
+				"command": "workbench.action.files.openFile",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+o",
+				"command": "workbench.action.files.openFolderViaWorkspace",
+				"when": "config.macos-key-mapper.groups.general && (!openFolderWorkspaceSupport && workbenchState == 'workspace')"
+			},
+			{
+				"win": "win+o",
+				"command": "workbench.action.files.openLocalFileFolder",
+				"when": "config.macos-key-mapper.groups.general && (remoteFileDialogVisible)"
+			},
+			{
+				"win": "win+k r",
+				"command": "workbench.action.files.revealActiveFileInWindows",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+s",
+				"command": "workbench.action.files.save",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "shift+win+s",
+				"command": "workbench.action.files.saveAs",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "shift+win+s",
+				"command": "workbench.action.files.saveLocalFile",
+				"when": "config.macos-key-mapper.groups.general && (remoteFileDialogVisible)"
+			},
+			{
+				"win": "win+k s",
+				"command": "workbench.action.files.saveWithoutFormatting",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "shift+win+f",
+				"command": "workbench.action.findInFiles",
+				"when": "config.macos-key-mapper.groups.search"
+			},
+			{
+				"win": "win+k win+up",
+				"command": "workbench.action.focusAboveGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k win+down",
+				"command": "workbench.action.focusBelowGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+8",
+				"command": "workbench.action.focusEighthEditorGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+5",
+				"command": "workbench.action.focusFifthEditorGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+1",
+				"command": "workbench.action.focusFirstEditorGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+4",
+				"command": "workbench.action.focusFourthEditorGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k win+left",
+				"command": "workbench.action.focusLeftGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k win+right",
+				"command": "workbench.action.focusRightGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+2",
+				"command": "workbench.action.focusSecondEditorGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+7",
+				"command": "workbench.action.focusSeventhEditorGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+0",
+				"command": "workbench.action.focusSideBar",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+6",
+				"command": "workbench.action.focusSixthEditorGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+3",
+				"command": "workbench.action.focusThirdEditorGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "shift+win+o",
+				"command": "workbench.action.gotoSymbol",
+				"when": "config.macos-key-mapper.groups.general && (!accessibilityHelpIsShown && !accessibleViewIsShown)"
+			},
+			{
+				"win": "win+k shift+win+\\",
+				"command": "workbench.action.joinEditorInGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (sideBySideEditorActive)"
+			},
+			{
+				"win": "win+k enter",
+				"command": "workbench.action.keepEditor",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k win+r",
+				"command": "workbench.action.keybindingsReference",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+9",
+				"command": "workbench.action.lastEditorInGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k down",
+				"command": "workbench.action.moveActiveEditorGroupDown",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k left",
+				"command": "workbench.action.moveActiveEditorGroupLeft",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k right",
+				"command": "workbench.action.moveActiveEditorGroupRight",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k up",
+				"command": "workbench.action.moveActiveEditorGroupUp",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k shift+win+left",
+				"command": "workbench.action.moveEditorLeftInGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k shift+win+right",
+				"command": "workbench.action.moveEditorRightInGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "ctrl+win+1",
+				"command": "workbench.action.moveEditorToFirstGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "ctrl+win+9",
+				"command": "workbench.action.moveEditorToLastGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "ctrl+win+right",
+				"command": "workbench.action.moveEditorToNextGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "ctrl+win+left",
+				"command": "workbench.action.moveEditorToPreviousGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "shift+win+n",
+				"command": "workbench.action.newWindow",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "shift+win+]",
+				"command": "workbench.action.nextEditor",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "alt+win+right",
+				"command": "workbench.action.nextEditor",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k alt+win+right",
+				"command": "workbench.action.nextEditorInGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k win+s",
+				"command": "workbench.action.openGlobalKeybindings",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+,",
+				"command": "workbench.action.openSettings",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "shift+win+u",
+				"command": "workbench.action.output.toggleOutput",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (workbench.panel.output.active)"
+			},
+			{
+				"win": "win+k shift+enter",
+				"command": "workbench.action.pinEditor",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (!activeEditorIsPinned)"
+			},
+			{
+				"win": "shift+win+[",
+				"command": "workbench.action.previousEditor",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "alt+win+left",
+				"command": "workbench.action.previousEditor",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k alt+win+left",
+				"command": "workbench.action.previousEditorInGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+p",
+				"command": "workbench.action.quickOpen",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "shift+alt+win+l",
+				"command": "workbench.action.quickchat.toggle",
+				"when": "config.macos-key-mapper.groups.aiChat && (chatIsEnabled)"
+			},
+			{
+				"win": "alt+win+o",
+				"command": "workbench.action.remote.showMenu",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "shift+win+t",
+				"command": "workbench.action.reopenClosedEditor",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "shift+win+h",
+				"command": "workbench.action.replaceInFiles",
+				"when": "config.macos-key-mapper.groups.search"
+			},
+			{
+				"win": "shift+win+j",
+				"command": "workbench.action.search.toggleQueryDetails",
+				"when": "config.macos-key-mapper.groups.search && (inSearchEditor || searchViewletFocus)"
+			},
+			{
+				"win": "win+k win+t",
+				"command": "workbench.action.selectTheme",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "alt+win+tab",
+				"command": "workbench.action.showAllEditors",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+t",
+				"command": "workbench.action.showAllSymbols",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "shift+win+p",
+				"command": "workbench.action.showCommands",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+\\",
+				"command": "workbench.action.splitEditor",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k win+\\",
+				"command": "workbench.action.splitEditorDown",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k shift+win+\\",
+				"command": "workbench.action.splitEditorInGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (activeEditorCanSplitInGroup)"
+			},
+			{
+				"win": "win+k win+\\",
+				"command": "workbench.action.splitEditorLeft",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k win+\\",
+				"command": "workbench.action.splitEditorOrthogonal",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k win+\\",
+				"command": "workbench.action.splitEditorRight",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k win+\\",
+				"command": "workbench.action.splitEditorUp",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "shift+win+b",
+				"command": "workbench.action.tasks.build",
+				"when": "config.macos-key-mapper.groups.general && (taskCommandsRegistered)"
+			},
+			{
+				"win": "alt+win+enter",
+				"command": "workbench.action.terminal.chat.insertCommand",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalChatResponseContainsCodeBlock && terminalHasBeenCreated && !terminalChatActiveRequest && !terminalChatResponseContainsMultipleCodeBlocks || terminalChatResponseContainsCodeBlock && terminalProcessSupported && !terminalChatActiveRequest && !terminalChatResponseContainsMultipleCodeBlocks)"
+			},
+			{
+				"win": "alt+win+enter",
+				"command": "workbench.action.terminal.chat.insertFirstCommand",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalChatResponseContainsMultipleCodeBlocks && terminalHasBeenCreated && !terminalChatActiveRequest || terminalChatResponseContainsMultipleCodeBlocks && terminalProcessSupported && !terminalChatActiveRequest)"
+			},
+			{
+				"win": "win+r",
+				"command": "workbench.action.terminal.chat.rerunRequest",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalChatFocus && terminalHasBeenCreated && !terminalChatActiveRequest || terminalChatFocus && terminalProcessSupported && !terminalChatActiveRequest)"
+			},
+			{
+				"win": "win+enter",
+				"command": "workbench.action.terminal.chat.runCommand",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalChatResponseContainsCodeBlock && terminalHasBeenCreated && !terminalChatActiveRequest && !terminalChatResponseContainsMultipleCodeBlocks || terminalChatResponseContainsCodeBlock && terminalProcessSupported && !terminalChatActiveRequest && !terminalChatResponseContainsMultipleCodeBlocks)"
+			},
+			{
+				"win": "win+enter",
+				"command": "workbench.action.terminal.chat.runFirstCommand",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalChatResponseContainsMultipleCodeBlocks && terminalHasBeenCreated && !terminalChatActiveRequest || terminalChatResponseContainsMultipleCodeBlocks && terminalProcessSupported && !terminalChatActiveRequest)"
+			},
+			{
+				"win": "shift+win+,",
+				"command": "workbench.action.terminal.configureSuggestSettings",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated && terminalIsOpen && terminalSuggestWidgetVisible || terminalFocus && terminalIsOpen && terminalProcessSupported && terminalSuggestWidgetVisible)"
+			},
+			{
+				"win": "win+c",
+				"command": "workbench.action.terminal.copySelection",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalTextSelectedInFocused || terminalFocus && terminalHasBeenCreated && terminalTextSelected || terminalFocus && terminalProcessSupported && terminalTextSelected || terminalFocus && terminalTextSelected && terminalTextSelectedInFocused || terminalHasBeenCreated && terminalTextSelected && terminalTextSelectedInFocused || terminalProcessSupported && terminalTextSelected && terminalTextSelectedInFocused)"
+			},
+			{
+				"win": "win+g",
+				"command": "workbench.action.terminal.findNext",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFindFocused && terminalHasBeenCreated || terminalFindFocused && terminalProcessSupported || terminalFocusInAny && terminalHasBeenCreated || terminalFocusInAny && terminalProcessSupported)"
+			},
+			{
+				"win": "shift+win+g",
+				"command": "workbench.action.terminal.findPrevious",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFindFocused && terminalHasBeenCreated || terminalFindFocused && terminalProcessSupported || terminalFocusInAny && terminalHasBeenCreated || terminalFocusInAny && terminalProcessSupported)"
+			},
+			{
+				"win": "win+down",
+				"command": "workbench.action.terminal.focus",
+				"when": "config.macos-key-mapper.groups.terminal && (accessibilityModeEnabled && accessibleViewOnLastLine && terminalHasBeenCreated && accessibleViewCurrentProviderId == 'terminal' || accessibilityModeEnabled && accessibleViewOnLastLine && terminalProcessSupported && accessibleViewCurrentProviderId == 'terminal')"
+			},
+			{
+				"win": "win+up",
+				"command": "workbench.action.terminal.focusAccessibleBuffer",
+				"when": "config.macos-key-mapper.groups.terminal && (accessibilityModeEnabled && terminalFocus && terminalHasBeenCreated || accessibilityModeEnabled && terminalFocus && terminalProcessSupported)"
+			},
+			{
+				"win": "win+f",
+				"command": "workbench.action.terminal.focusFind",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFindFocused && terminalHasBeenCreated || terminalFindFocused && terminalProcessSupported || terminalFocusInAny && terminalHasBeenCreated || terminalFocusInAny && terminalProcessSupported)"
+			},
+			{
+				"win": "win+k win+i",
+				"command": "workbench.action.terminal.focusHover",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated || terminalFocus && terminalIsOpen || terminalFocus && terminalProcessSupported || terminalHasBeenCreated && terminalTabsFocus || terminalIsOpen && terminalTabsFocus || terminalProcessSupported && terminalTabsFocus)"
+			},
+			{
+				"win": "shift+win+]",
+				"command": "workbench.action.terminal.focusNext",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated && !terminalEditorFocus || terminalFocus && terminalProcessSupported && !terminalEditorFocus)"
+			},
+			{
+				"win": "alt+win+down",
+				"command": "workbench.action.terminal.focusNextPane",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated || terminalFocus && terminalProcessSupported)"
+			},
+			{
+				"win": "alt+win+right",
+				"command": "workbench.action.terminal.focusNextPane",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated || terminalFocus && terminalProcessSupported)"
+			},
+			{
+				"win": "shift+win+[",
+				"command": "workbench.action.terminal.focusPrevious",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated && !terminalEditorFocus || terminalFocus && terminalProcessSupported && !terminalEditorFocus)"
+			},
+			{
+				"win": "alt+win+up",
+				"command": "workbench.action.terminal.focusPreviousPane",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated || terminalFocus && terminalProcessSupported)"
+			},
+			{
+				"win": "alt+win+left",
+				"command": "workbench.action.terminal.focusPreviousPane",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated || terminalFocus && terminalProcessSupported)"
+			},
+			{
+				"win": "shift+win+\\",
+				"command": "workbench.action.terminal.focusTabs",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated || terminalFocus && terminalProcessSupported || terminalHasBeenCreated && terminalTabsFocus || terminalProcessSupported && terminalTabsFocus)"
+			},
+			{
+				"win": "win+g",
+				"command": "workbench.action.terminal.goToRecentDirectory",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated || terminalFocus && terminalProcessSupported)"
+			},
+			{
+				"win": "win+backspace",
+				"command": "workbench.action.terminal.killActiveTab",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalHasBeenCreated && terminalTabsFocus || terminalIsOpen && terminalTabsFocus || terminalProcessSupported && terminalTabsFocus)"
+			},
+			{
+				"win": "win+w",
+				"command": "workbench.action.terminal.killEditor",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalEditorFocus && terminalFocus && terminalHasBeenCreated || terminalEditorFocus && terminalFocus && terminalProcessSupported)"
+			},
+			{
+				"win": "shift+win+c",
+				"command": "workbench.action.terminal.openNativeConsole",
+				"when": "config.macos-key-mapper.groups.terminal && (!terminalFocus)"
+			},
+			{
+				"win": "win+v",
+				"command": "workbench.action.terminal.paste",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated || terminalFocus && terminalProcessSupported)"
+			},
+			{
+				"win": "ctrl+win+down",
+				"command": "workbench.action.terminal.resizePaneDown",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated || terminalFocus && terminalProcessSupported)"
+			},
+			{
+				"win": "ctrl+win+left",
+				"command": "workbench.action.terminal.resizePaneLeft",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated || terminalFocus && terminalProcessSupported)"
+			},
+			{
+				"win": "ctrl+win+right",
+				"command": "workbench.action.terminal.resizePaneRight",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated || terminalFocus && terminalProcessSupported)"
+			},
+			{
+				"win": "ctrl+win+up",
+				"command": "workbench.action.terminal.resizePaneUp",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated || terminalFocus && terminalProcessSupported)"
+			},
+			{
+				"win": "win+r",
+				"command": "workbench.action.terminal.runRecentCommand",
+				"when": "config.macos-key-mapper.groups.terminal && (accessibilityModeEnabled && terminalFocus && terminalHasBeenCreated || accessibilityModeEnabled && terminalFocus && terminalProcessSupported || accessibilityModeEnabled && accessibleViewIsShown && terminalHasBeenCreated && accessibleViewCurrentProviderId == 'terminal' || accessibilityModeEnabled && accessibleViewIsShown && terminalProcessSupported && accessibleViewCurrentProviderId == 'terminal')"
+			},
+			{
+				"win": "alt+win+pagedown",
+				"command": "workbench.action.terminal.scrollDown",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocusInAny && terminalHasBeenCreated && !terminalAltBufferActive || terminalFocusInAny && terminalProcessSupported && !terminalAltBufferActive)"
+			},
+			{
+				"win": "win+end",
+				"command": "workbench.action.terminal.scrollToBottom",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocusInAny && terminalHasBeenCreated && !terminalAltBufferActive || terminalFocusInAny && terminalProcessSupported && !terminalAltBufferActive)"
+			},
+			{
+				"win": "win+end",
+				"command": "workbench.action.terminal.scrollToBottomAccessibleView",
+				"when": "config.macos-key-mapper.groups.terminal && (accessibleViewIsShown && terminalHasBeenCreated && accessibleViewCurrentProviderId == 'terminal' || accessibleViewIsShown && terminalProcessSupported && accessibleViewCurrentProviderId == 'terminal')"
+			},
+			{
+				"win": "win+down",
+				"command": "workbench.action.terminal.scrollToNextCommand",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated && !accessibilityModeEnabled || terminalFocus && terminalProcessSupported && !accessibilityModeEnabled)"
+			},
+			{
+				"win": "win+up",
+				"command": "workbench.action.terminal.scrollToPreviousCommand",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated && !accessibilityModeEnabled || terminalFocus && terminalProcessSupported && !accessibilityModeEnabled)"
+			},
+			{
+				"win": "win+home",
+				"command": "workbench.action.terminal.scrollToTop",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocusInAny && terminalHasBeenCreated && !terminalAltBufferActive || terminalFocusInAny && terminalProcessSupported && !terminalAltBufferActive)"
+			},
+			{
+				"win": "win+home",
+				"command": "workbench.action.terminal.scrollToTopAccessibleView",
+				"when": "config.macos-key-mapper.groups.terminal && (accessibleViewIsShown && terminalHasBeenCreated && accessibleViewCurrentProviderId == 'terminal' || accessibleViewIsShown && terminalProcessSupported && accessibleViewCurrentProviderId == 'terminal')"
+			},
+			{
+				"win": "alt+win+pageup",
+				"command": "workbench.action.terminal.scrollUp",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocusInAny && terminalHasBeenCreated && !terminalAltBufferActive || terminalFocusInAny && terminalProcessSupported && !terminalAltBufferActive)"
+			},
+			{
+				"win": "win+a",
+				"command": "workbench.action.terminal.selectAll",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocusInAny && terminalHasBeenCreated || terminalFocusInAny && terminalProcessSupported)"
+			},
+			{
+				"win": "shift+win+down",
+				"command": "workbench.action.terminal.selectToNextCommand",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated || terminalFocus && terminalProcessSupported)"
+			},
+			{
+				"win": "shift+win+up",
+				"command": "workbench.action.terminal.selectToPreviousCommand",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated || terminalFocus && terminalProcessSupported)"
+			},
+			{
+				"win": "shift+win+right",
+				"command": "workbench.action.terminal.sendSequence",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalShellIntegrationEnabled && !accessibilityModeEnabled && terminalShellType == 'pwsh')",
+				"args": {
+					"text": "\u001b[24~d"
+				}
+			},
+			{
+				"win": "shift+win+left",
+				"command": "workbench.action.terminal.sendSequence",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalShellType == 'pwsh')",
+				"args": {
+					"text": "\u001b[1;2H"
+				}
+			},
+			{
+				"win": "win+backspace",
+				"command": "workbench.action.terminal.sendSequence",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus)",
+				"args": {
+					"text": "\u0015"
+				}
+			},
+			{
+				"win": "win+left",
+				"command": "workbench.action.terminal.sendSequence",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus)",
+				"args": {
+					"text": "\u001b[H"
+				}
+			},
+			{
+				"win": "win+right",
+				"command": "workbench.action.terminal.sendSequence",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus)",
+				"args": {
+					"text": "\u001b[F"
+				}
+			},
+			{
+				"win": "win+.",
+				"command": "workbench.action.terminal.showQuickFixes",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus)"
+			},
+			{
+				"win": "win+\\",
+				"command": "workbench.action.terminal.split",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalProcessSupported || terminalFocus && terminalWebExtensionContributedProfile)"
+			},
+			{
+				"win": "win+\\",
+				"command": "workbench.action.terminal.splitActiveTab",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalProcessSupported && terminalTabsFocus)"
+			},
+			{
+				"win": "alt+win+c",
+				"command": "workbench.action.terminal.toggleFindCaseSensitive",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFindVisible && terminalHasBeenCreated || terminalFindVisible && terminalProcessSupported)"
+			},
+			{
+				"win": "alt+win+r",
+				"command": "workbench.action.terminal.toggleFindRegex",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFindVisible && terminalHasBeenCreated || terminalFindVisible && terminalProcessSupported)"
+			},
+			{
+				"win": "alt+win+w",
+				"command": "workbench.action.terminal.toggleFindWholeWord",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFindVisible && terminalHasBeenCreated || terminalFindVisible && terminalProcessSupported)"
+			},
+			{
+				"win": "alt+win+b",
+				"command": "workbench.action.toggleAuxiliaryBar",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "alt+win+0",
+				"command": "workbench.action.toggleEditorGroupLayout",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "ctrl+win+f",
+				"command": "workbench.action.toggleFullScreen",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (!isIOS)"
+			},
+			{
+				"win": "win+k win+m",
+				"command": "workbench.action.toggleMaximizeEditorGroup",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (editorPartMaximizedEditorGroup || editorPartMultipleEditorGroups)"
+			},
+			{
+				"win": "win+j",
+				"command": "workbench.action.togglePanel",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+b",
+				"command": "workbench.action.toggleSidebarVisibility",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+k z",
+				"command": "workbench.action.toggleZenMode",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (!isAuxiliaryWindowFocusedContext)"
+			},
+			{
+				"win": "win+k shift+enter",
+				"command": "workbench.action.unpinEditor",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (activeEditorIsPinned)"
+			},
+			{
+				"win": "win+numpad_add",
+				"command": "workbench.action.zoomIn",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "shift+win+=",
+				"command": "workbench.action.zoomIn",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+=",
+				"command": "workbench.action.zoomIn",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+numpad_subtract",
+				"command": "workbench.action.zoomOut",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "shift+win+-",
+				"command": "workbench.action.zoomOut",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+-",
+				"command": "workbench.action.zoomOut",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "win+numpad0",
+				"command": "workbench.action.zoomReset",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout"
+			},
+			{
+				"win": "shift+win+m",
+				"command": "workbench.actions.view.problems",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (workbench.panel.markers.view.active)"
+			},
+			{
+				"win": "shift+win+y",
+				"command": "workbench.debug.action.toggleRepl",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (workbench.panel.repl.view.active)"
+			},
+			{
+				"win": "win+c",
+				"command": "workbench.debug.viewlet.action.copyValue",
+				"when": "config.macos-key-mapper.groups.general && (focusedView == 'workbench.debug.variablesView' || focusedView == 'workbench.debug.watchExpressionsView')"
+			},
+			{
+				"win": "win+k c",
+				"command": "workbench.files.action.compareWithClipboard",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+k d",
+				"command": "workbench.files.action.compareWithSaved",
+				"when": "config.macos-key-mapper.groups.general"
+			},
+			{
+				"win": "win+k e",
+				"command": "workbench.files.action.focusOpenEditorsView",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (workbench.explorer.openEditorsView.active)"
+			},
+			{
+				"win": "ctrl+win+i",
+				"command": "workbench.panel.chat",
+				"when": "config.macos-key-mapper.groups.aiChat && (workbench.panel.chat.view.copilot.active)"
+			},
+			{
+				"win": "shift+win+i",
+				"command": "workbench.panel.chatEditing",
+				"when": "config.macos-key-mapper.groups.aiChat && (workbench.panel.chat.view.edits.active)"
+			},
+			{
+				"win": "shift+win+d",
+				"command": "workbench.view.debug",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (viewContainer.workbench.view.debug.enabled)"
+			},
+			{
+				"win": "shift+win+e",
+				"command": "workbench.view.explorer",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (viewContainer.workbench.view.explorer.enabled)"
+			},
+			{
+				"win": "shift+win+x",
+				"command": "workbench.view.extensions",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (viewContainer.workbench.view.extensions.enabled)"
+			},
+			{
+				"win": "shift+win+f",
+				"command": "workbench.view.search",
+				"when": "config.macos-key-mapper.groups.search && (workbench.view.search.active && neverMatch =~ /doesNotMatch/)"
+			},
+			{
+				"win": "win+i",
+				"command": "inlineChat.startWithCurrentLine",
+				"when": "config.macos-key-mapper.groups.aiChat && (inlineChatHasProvider && inlineChatShowingHint && !editorReadonly && !inlineChatVisible)"
+			},
+			{
+				"win": "alt+win+f",
+				"command": "list.find.replInputFocus",
+				"when": "config.macos-key-mapper.groups.search && (view == 'workbench.panel.repl.view')"
+			},
+			{
+				"win": "win+a",
+				"command": "notebook.cell.output.selectAll",
+				"when": "config.macos-key-mapper.groups.editing && (notebookEditorFocused && notebookOutputFocused)"
+			},
+			{
+				"win": "win+/",
+				"command": "terminalSuggestToggleExplainMode",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated && terminalIsOpen && terminalSuggestWidgetVisible || terminalFocus && terminalIsOpen && terminalProcessSupported && terminalSuggestWidgetVisible)"
+			},
+			{
+				"win": "win+k down",
+				"command": "views.moveViewDown",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (focusedView != '')"
+			},
+			{
+				"win": "win+k left",
+				"command": "views.moveViewLeft",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (focusedView != '')"
+			},
+			{
+				"win": "win+k right",
+				"command": "views.moveViewRight",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (focusedView != '')"
+			},
+			{
+				"win": "win+k up",
+				"command": "views.moveViewUp",
+				"when": "config.macos-key-mapper.groups.tabsAndLayout && (focusedView != '')"
+			},
+			{
+				"win": "shift+win+]",
+				"command": "workbench.action.debug.nextConsole",
+				"when": "config.macos-key-mapper.groups.general && (inDebugRepl)"
+			},
+			{
+				"win": "shift+win+[",
+				"command": "workbench.action.debug.prevConsole",
+				"when": "config.macos-key-mapper.groups.general && (inDebugRepl)"
+			},
+			{
+				"win": "win+k",
+				"command": "workbench.action.terminal.clear",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated && !accessibilityModeEnabled || terminalFocus && terminalProcessSupported && !accessibilityModeEnabled || accessibilityModeEnabled && accessibleViewIsShown && terminalHasBeenCreated && accessibleViewCurrentProviderId == 'terminal' || accessibilityModeEnabled && accessibleViewIsShown && terminalProcessSupported && accessibleViewCurrentProviderId == 'terminal')"
+			},
+			{
+				"win": "shift+win+o",
+				"command": "workbench.action.terminal.openDetectedLink",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalHasBeenCreated)"
+			},
+			{
+				"win": "shift+win+g",
+				"command": "workbench.action.terminal.openDetectedLink",
+				"when": "config.macos-key-mapper.groups.terminal && (accessibleViewIsShown && terminalHasBeenCreated && accessibleViewCurrentProviderId == 'terminal')"
+			},
+			{
+				"win": "win+k",
+				"command": "workbench.debug.panel.action.clearReplAction",
+				"when": "config.macos-key-mapper.groups.general && (focusedView == 'workbench.panel.repl.view')"
+			},
+			{
+				"win": "win+up",
+				"command": "interactive.history.focus",
+				"when": "config.macos-key-mapper.groups.general && (isCompositeNotebook && !notebookEditorFocused && interactiveInputCursorAtBoundary != 'bottom' && interactiveInputCursorAtBoundary != 'none')"
+			},
+			{
+				"win": "win+v",
+				"command": "filesExplorer.paste",
+				"when": "config.macos-key-mapper.groups.editing && (filesExplorerFocus && foldersViewVisible && !explorerResourceReadonly && !inputFocus)"
+			},
+			{
+				"win": "alt+win+backspace",
+				"command": "deleteFile",
+				"when": "config.macos-key-mapper.groups.editing && (filesExplorerFocus && foldersViewVisible && !inputFocus)"
+			},
+			{
+				"win": "win+backspace",
+				"command": "deleteFile",
+				"when": "config.macos-key-mapper.groups.editing && (filesExplorerFocus && foldersViewVisible && !explorerResourceMoveableToTrash && !inputFocus)"
+			},
+			{
+				"win": "shift+win+.",
+				"command": "editor.action.accessibleViewGoToSymbol",
+				"when": "config.macos-key-mapper.groups.editing && (accessibilityHelpIsShown && accessibleViewGoToSymbolSupported || accessibleViewGoToSymbolSupported && accessibleViewIsShown)"
+			},
+			{
+				"win": "shift+win+o",
+				"command": "editor.action.accessibleViewGoToSymbol",
+				"when": "config.macos-key-mapper.groups.editing && (accessibilityHelpIsShown && accessibleViewGoToSymbolSupported || accessibleViewGoToSymbolSupported && accessibleViewIsShown)"
+			},
+			{
+				"win": "win+e",
+				"command": "editor.action.toggleScreenReaderAccessibilityMode",
+				"when": "config.macos-key-mapper.groups.editing && (accessibilityHelpIsShown)"
+			},
+			{
+				"win": "win+down",
+				"command": "explorer.openAndPassFocus",
+				"when": "config.macos-key-mapper.groups.general && (filesExplorerFocus && foldersViewVisible && !explorerResourceIsFolder && !inputFocus)"
+			},
+			{
+				"win": "win+c",
+				"command": "filesExplorer.copy",
+				"when": "config.macos-key-mapper.groups.editing && (filesExplorerFocus && foldersViewVisible && !explorerResourceIsRoot && !inputFocus)"
+			},
+			{
+				"win": "win+x",
+				"command": "filesExplorer.cut",
+				"when": "config.macos-key-mapper.groups.editing && (filesExplorerFocus && foldersViewVisible && !explorerResourceIsRoot && !explorerResourceReadonly && !inputFocus)"
+			},
+			{
+				"win": "win+enter",
+				"command": "inlineChat.acceptChanges",
+				"when": "config.macos-key-mapper.groups.aiChat && (inlineChatHasProvider && inlineChatVisible)"
+			},
+			{
+				"win": "win+backspace",
+				"command": "moveFileToTrash",
+				"when": "config.macos-key-mapper.groups.general && (explorerResourceMoveableToTrash && filesExplorerFocus && foldersViewVisible && !inputFocus)"
+			},
+			{
+				"win": "win+backspace",
+				"command": "remote.tunnel.closeInline",
+				"when": "config.macos-key-mapper.groups.general && (tunnelCloseable && tunnelViewFocus)"
+			},
+			{
+				"win": "win+c",
+				"command": "remote.tunnel.copyAddressInline",
+				"when": "config.macos-key-mapper.groups.general && (tunnelViewFocus && tunnelType == 'Detected' && tunnelViewMultiSelection == 'undefined' || tunnelViewFocus && tunnelType == 'Forwarded' && tunnelViewMultiSelection == 'undefined')"
+			},
+			{
+				"win": "win+up",
+				"command": "list.stickyScroll.collapse",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (treestickyScrollFocused)"
+			},
+			{
+				"win": "win+down",
+				"command": "list.stickyScrollselect",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (treestickyScrollFocused)"
+			},
+			{
+				"win": "ctrl+alt+win+right",
+				"command": "quickInput.acceptInBackground",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (cursorAtEndOfQuickInputBox && inQuickInput && quickInputType == 'quickPick' || inQuickInput && !inputFocus && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "alt+win+right",
+				"command": "quickInput.acceptInBackground",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (cursorAtEndOfQuickInputBox && inQuickInput && quickInputType == 'quickPick' || inQuickInput && !inputFocus && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "ctrl+win+right",
+				"command": "quickInput.acceptInBackground",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (cursorAtEndOfQuickInputBox && inQuickInput && quickInputType == 'quickPick' || inQuickInput && !inputFocus && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "win+right",
+				"command": "quickInput.acceptInBackground",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (cursorAtEndOfQuickInputBox && inQuickInput && quickInputType == 'quickPick' || inQuickInput && !inputFocus && quickInputType == 'quickPick')"
+			},
+			{
+				"win": "win+p",
+				"command": "workbench.action.quickOpenNavigateNextInFilePicker",
+				"when": "config.macos-key-mapper.groups.general && (inFilesPicker && inQuickOpen)"
+			},
+			{
+				"win": "shift+win+p",
+				"command": "workbench.action.quickOpenNavigatePreviousInFilePicker",
+				"when": "config.macos-key-mapper.groups.general && (inFilesPicker && inQuickOpen)"
+			},
+			{
+				"win": "win+r",
+				"command": "workbench.action.reloadWindow",
+				"when": "config.macos-key-mapper.groups.general && (isDevelopment)"
+			},
+			{
+				"win": "shift+win+f",
+				"command": "workbench.action.terminal.searchWorkspace",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalFocus && terminalProcessSupported && terminalTextSelected)"
+			},
+			{
+				"win": "alt+win+i",
+				"command": "workbench.action.toggleDevTools",
+				"when": "config.macos-key-mapper.groups.general && (isDevelopment)"
+			},
+			{
+				"win": "win+k alt+win+s",
+				"command": "git.stageSelectedRanges",
+				"when": "config.macos-key-mapper.groups.general && (editorTextFocus && !operationInProgress && resourceScheme == 'file')"
+			},
+			{
+				"win": "shift+win+v",
+				"command": "markdown.showPreview",
+				"when": "config.macos-key-mapper.groups.general && (!notebookEditorFocused && editorLangId == 'markdown')"
+			},
+			{
+				"win": "win+k win+n",
+				"command": "git.unstageSelectedRanges",
+				"when": "config.macos-key-mapper.groups.general && (editorTextFocus && isInDiffEditor && isInDiffRightEditor && !operationInProgress && resourceScheme == 'git')"
+			},
+			{
+				"win": "win+k v",
+				"command": "markdown.showPreviewToSide",
+				"when": "config.macos-key-mapper.groups.general && (!notebookEditorFocused && editorLangId == 'markdown')"
+			},
+			{
+				"win": "win+k win+r",
+				"command": "git.revertSelectedRanges",
+				"when": "config.macos-key-mapper.groups.general && (editorTextFocus && !operationInProgress && resourceScheme == 'file')"
+			},
+			{
+				"win": "win+i",
+				"command": "workbench.action.terminal.chat.start",
+				"when": "config.macos-key-mapper.groups.terminal && (terminalChatAgentRegistered && terminalFocusInAny && terminalHasBeenCreated || terminalChatAgentRegistered && terminalFocusInAny && terminalProcessSupported)"
+			},
+			{
+				"win": "win+i",
+				"command": "workbench.action.terminal.suggestToggleDetails",
+				"when": "config.macos-key-mapper.groups.terminal && (simpleSuggestWidgetHasFocusedSuggestion && terminalFocus && terminalHasBeenCreated && terminalIsOpen && terminalSuggestWidgetVisible || simpleSuggestWidgetHasFocusedSuggestion && terminalFocus && terminalIsOpen && terminalProcessSupported && terminalSuggestWidgetVisible)"
+			},
+			{
+				"win": "win+.",
+				"command": "acceptSelectedCodeAction",
+				"when": "config.macos-key-mapper.groups.editing && (codeActionMenuVisible)"
+			},
+			{
+				"win": "win+enter",
+				"command": "previewSelectedCodeAction",
+				"when": "config.macos-key-mapper.groups.editing && (codeActionMenuVisible)"
+			},
+			{
+				"win": "win+down",
+				"command": "selectNextCodeAction",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (codeActionMenuVisible)"
+			},
+			{
+				"win": "win+up",
+				"command": "selectPrevCodeAction",
+				"when": "config.macos-key-mapper.groups.cursorMovement && (codeActionMenuVisible)"
+			}
+		]
 	},
 	"activationEvents": [
 		"onStartupFinished"
